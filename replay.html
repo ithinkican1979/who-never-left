@@ -1,0 +1,551 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>谁未离场｜监控回放</title><style>body{background:#111b20;color:#dce6e6;font:15px system-ui;margin:0}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:26px}h2{font-size:16px}section,article{background:#1c2a30;padding:14px;border:1px solid #405159;border-radius:8px;margin:10px 0}#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#views.single{grid-template-columns:1fr}article[hidden]{display:none}canvas{width:100%;height:auto;display:block;image-rendering:pixelated}.screen{position:relative}.stamp{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;color:white;text-shadow:0 1px 3px black}button,select{background:#293e46;color:#e5eeee;border:1px solid #60767c;border-radius:5px;padding:8px;margin:3px;cursor:pointer}button.active{background:#527d79}input[type=range]{width:100%}small,p{color:#b6c6c9}#markers{height:12px;position:relative}#markers span{position:absolute;width:2px;height:12px;background:#d7b77c}#notice{color:#e9c991}.jump-cover{position:absolute;inset:0;background:#142126;display:grid;place-content:center;text-align:center;color:#e4eeee;z-index:3;white-space:pre-line;font-size:18px}.jump-cover[hidden]{display:none}.screen{border:2px solid #66777a;box-shadow:inset 0 0 18px #000;overflow:hidden;background:#10191e}.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#10191e12 4px);box-shadow:inset 0 0 24px #10191e35}.stamp{font:12px ui-monospace,monospace;z-index:2;background:#10191e80;padding:5px}article h2{color:#e2d0ac;letter-spacing:.08em}#coverageProgress{white-space:pre-wrap;color:#e3d3b2;line-height:1.7}input[type=range]{accent-color:#bfa577}button:hover{background:#426068}
+/* F02 visual pass: presentation-only skin; replay logic and canvas data remain untouched. */
+:root{color-scheme:dark;--ink:#171719;--panel:#222124;--bone:#e8e3d8;--muted:#aaa39a;--red:#8f3035;--red2:#bd5556;--line:#5b4b4b;--paper:#d8d0c1}
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 85% -10%,#4a2024 0,transparent 38%),linear-gradient(135deg,#111113,#1b1a1b 55%,#141416);color:var(--bone);font-family:ui-sans-serif,system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1320px;padding:26px clamp(14px,3vw,38px) 48px}main>small:first-child{display:inline-block;color:#d2a4a0;letter-spacing:.24em;text-transform:uppercase;border-left:3px solid var(--red2);padding:5px 10px;background:#302023}
+h1{font-family:Georgia,"Songti SC",serif;font-size:clamp(27px,4vw,42px);font-weight:500;letter-spacing:.14em;margin:12px 0 4px;color:#f0e9dc}main>p{letter-spacing:.08em;color:#b9b0a5}
+section,article{background:linear-gradient(145deg,#282629,#1d1c1f);border:1px solid #51494a;border-radius:2px;box-shadow:0 10px 28px #0004;position:relative}
+section:before,article:before{content:"";position:absolute;left:-1px;top:-1px;width:42px;height:3px;background:var(--red2)}
+#views{gap:14px}article{padding:13px}article h2{font-family:Georgia,"Songti SC",serif;color:#e6d9c9;letter-spacing:.12em;font-size:16px;border-bottom:1px solid #554749;padding:0 0 9px;margin:0 0 12px}
+.screen{border:1px solid #796d67;background:#0e0e10;box-shadow:inset 0 0 32px #000;outline:1px solid #332c2e;outline-offset:3px}
+.screen:after{background:repeating-linear-gradient(0deg,transparent 0 3px,#09090a18 4px),linear-gradient(125deg,#fff0 35%,#fff1 50%,#fff0 62%);box-shadow:inset 0 0 34px #0008}
+.stamp{background:#1b1717d9;color:#e7d6c8;border-left:2px solid var(--red2);letter-spacing:.1em}
+button,select{background:#2a2628;color:#e8e0d4;border:1px solid #716164;border-radius:1px;padding:9px 13px;letter-spacing:.04em}button:hover:not(:disabled){background:#5a292d;border-color:#c06a69}button.active{background:#8c3035;color:#fff;border-color:#c46a69}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d28a83;outline-offset:2px}
+input[type=range]{accent-color:#b84b50}#markers span{background:#c56b67;width:3px;box-shadow:0 0 5px #c56b6766}#notice{color:#e2a19a}small,p{color:#bdb4a9}summary{color:#d9c7b6;cursor:pointer}#coverageProgress{color:#e0c9aa;border-left:2px solid var(--red);padding-left:12px}
+#clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}#clips button{margin:0;text-align:left}#frameResults{margin-top:8px}.jump-cover{background:linear-gradient(135deg,#171416,#352024);border:1px solid #8d4549;color:#f0ded1;letter-spacing:.12em}
+@media(max-width:700px){main{padding:16px 10px 30px}#views{grid-template-columns:1fr}section,article{padding:11px}}
+
+
+/* F03 V: shared surveillance console, presentation only */
+main>section:first-of-type{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:12px 16px}
+#master{margin-left:auto;font:600 clamp(22px,4vw,34px) ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#f0dfd2;background:#151416;border-left:3px solid #b84b50;padding:8px 16px}
+#views article{min-width:0;padding:16px}
+#views article h2{display:flex;align-items:center;justify-content:space-between}
+#views article h2:after{content:"REC / 307";font:10px ui-monospace,monospace;color:#d7a39e;letter-spacing:.1em}
+#views details{margin-top:12px;padding:8px 0;font-size:12px}
+#views pre,#coverageProgress{white-space:pre-wrap;overflow-wrap:anywhere}
+#markers{margin:16px 0 0;background:#171517;border-bottom:1px solid #655456}
+#seek,#local{display:block;margin:8px 0 12px;min-height:28px}
+#play{background:#8c3035;border-color:#c46a69;min-width:88px;font-weight:700}
+#clips{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;counter-reset:clip}
+#clips button{counter-increment:clip;min-height:56px;position:relative;padding:12px 10px 12px 42px;font:13px ui-monospace,monospace;line-height:1.5;background:#1b191c}
+#clips button:before{content:counter(clip,decimal-leading-zero);position:absolute;left:10px;top:12px;color:#c6a5a0;font-size:11px;border-right:1px solid #655456;padding-right:7px}
+#clips button.active{background:#54282d;border-color:#d38b85;box-shadow:inset 3px 0 #d38b85}
+#localwrap{padding:12px;background:#171517;border:1px solid #655456}
+#coverageProgress{background:#161517;padding:16px;font:13px/1.9 ui-monospace,monospace}
+#watchStatus,#saveStatus{overflow-wrap:anywhere}
+@media(max-width:700px){#master{margin-left:0;width:100%}#views article{padding:10px}#clips{grid-template-columns:repeat(2,minmax(0,1fr))}#clips button{padding-left:32px;font-size:12px}#clips button:before{left:6px}}
+
+/* R8 terminal: wide camera wall, timestamp and compact playback deck. */
+body{background:#151518;color:#e9e7e3;font-family:"Microsoft YaHei",system-ui,sans-serif}main{padding:24px 0 30px;max-width:none}main>small:first-child{padding:0;border:0;background:none;color:#d58a90;font-size:11px}h1{font:850 clamp(24px,3vw,38px) system-ui;letter-spacing:.03em;margin:8px 0 4px;border-left:4px solid #a53540;padding-left:14px}main>p{font-size:12px;letter-spacing:0;margin-bottom:14px}section,article{background:#1c1c20;border:1px solid #454148;box-shadow:none;border-radius:0;padding:12px;margin:8px 0}section:before,article:before{display:none}#views{gap:9px}#views article{padding:8px;min-width:0}#views article h2{font:600 13px system-ui;letter-spacing:.06em;padding:4px 2px 8px;margin:0 0 7px;color:#e9e7e3}#views article h2:after{content:'● ONLINE';color:#d98c90;font:10px monospace}.screen{border:1px solid #65636a;outline:0;box-shadow:none}.screen:after{background:repeating-linear-gradient(0deg,transparent 0 3px,#1111140b 4px);box-shadow:inset 0 0 14px #0002}canvas{image-rendering:auto}.stamp{top:5px;left:5px;right:5px;font:11px ui-monospace,monospace;background:#11111482;border:0;padding:5px 7px;color:#fff;letter-spacing:.05em}.stamp span:first-child:before{content:'● ';color:#f16a71}#master{background:#101013;color:#e9e7e3;border-left:3px solid #a53540;font-size:25px;padding:7px 12px}button,select{font-size:12px;background:#28272c;border:1px solid #555057;padding:8px 11px;border-radius:0}button.active,#play{background:#e4e1dc;color:#17171a;border-color:#e4e1dc;font-weight:700}#clips{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px}#clips button{min-height:40px;padding:8px 7px 8px 29px;font-size:11px;background:#222126}#clips button:before{left:6px;top:9px;font-size:10px;padding-right:4px}#clips button.active{background:#75323b;color:white}#coverageProgress{font-size:12px;line-height:1.8;background:#141417}#notice,#watchStatus,#saveStatus{font-size:12px}#views details{font-size:11px;margin-top:6px;padding:3px 0}#markers{margin-top:8px}#seek,#local{min-height:18px;margin:4px 0 8px}.jump-cover{background:#151518;color:#e9e7e3}.reconstruction-label{font-size:11px;color:#bdb7ba;margin:0 0 8px} @media(max-width:720px){#views{grid-template-columns:1fr}#clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* R11: Keep the index and camera wall in the same visible workspace. */
+#replay-console{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:10px;align-items:start}
+#replay-main{min-width:0}#activity-index{min-width:0}#activity-index #clips{grid-template-columns:1fr;gap:3px}
+#activity-index #clips button{min-height:28px;padding:5px 7px 5px 29px;font-size:11px}
+#activity-index #clips button:before{top:5px}#activity-index p{font-size:11px;line-height:1.5}
+#notice{min-height:2.6em}#playback-health{font:11px ui-monospace,monospace;color:#c4b9b9;margin:4px 0}
+@media(max-width:920px){#replay-console{grid-template-columns:1fr}#activity-index #clips{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
+
+.jump-cover{inset:auto 8px 8px auto;max-width:95%;padding:6px 9px;background:#17171aeb;border:1px solid #a77a7e;font-size:10px;line-height:1.35;pointer-events:none;text-align:left;white-space:pre-line}
+</style><style>
+:root{--serif:"Noto Serif CJK SC","Source Han Serif SC","Songti SC","SimSun",serif}
+body{background:#101719;color:#e2d9c7;font-family:var(--serif)}
+main{padding:14px 0 24px}
+.monitor-shell{grid-template-columns:155px minmax(0,1fr);gap:16px}
+.camera-rail{padding:12px 0;gap:12px;border-right:1px solid #414a46;padding-right:12px}
+.rail-title{font-size:23px;padding-bottom:15px;border-bottom:1px solid #59605a}
+.camera-rail button{display:grid;text-align:left;gap:5px;padding:13px 16px;background:#172022;border:1px solid #59605a;clip-path:polygon(0 9%,6% 0,100% 0,100% 90%,94% 100%,0 100%)}
+.camera-rail button strong{font:18px Georgia,serif}.camera-rail button small{font:13px var(--serif);color:inherit}
+.camera-rail button.active{background:linear-gradient(115deg,#77342e,#3b2220);color:#f0dfc6;border-color:#a96551}
+.camera-map{width:100%;margin-top:20px;background:#c7bda5;padding:5px;opacity:.8}
+.reconstruction-label{font-size:10px;line-height:1.6;color:#a9aaa0}
+#replay-console{grid-template-columns:minmax(0,1fr) 235px;gap:16px}
+#views{gap:8px;padding:9px;background:linear-gradient(140deg,#46504d,#1c2527 30%,#0b1113);border:1px solid #77817a;box-shadow:0 5px 15px #0008}
+#views article{border:1px solid #46514e;padding:5px;background:#0a1012;margin:0}
+#views article h2{font-family:var(--serif);font-size:13px}
+.screen{border:1px solid #737c75}
+.stamp{font-family:ui-monospace,monospace}
+.playback-deck{background:#101719;border:1px solid #45514e;padding:12px;margin-top:0}
+#master{font:24px Georgia,serif;border:0;padding:0;color:#e8d8ba;display:inline-block;margin:0 14px 8px 0}
+.playback-deck button,.playback-deck select{font-family:var(--serif);border:1px solid #53605a;background:#1d292a;padding:8px 10px}
+#play{border-radius:50%;min-width:48px;min-height:48px;background:#ded0b4;color:#171b1a}
+#seek{accent-color:#ae4a3c}
+#markers{background:repeating-linear-gradient(90deg,#68736c 0 1px,transparent 1px 3.33%);height:9px}
+#activity-index{margin-top:16px;background:#141e20;border:1px solid #53605a;padding:12px}
+#activity-index>strong{font:20px var(--serif)}
+#activity-index #clips{display:flex;overflow-x:auto;gap:8px;padding:5px 0 10px}
+#activity-index #clips button{flex:0 0 132px;min-height:58px;text-align:left;background:#222c2c;padding:10px 8px 10px 28px;border:1px solid #53605a;font-family:var(--serif)}
+#activity-index #clips button.active{background:#74332e;border-color:#ad6652}
+.monitor-record{background:#d9cbb0 url('assets/ui-r15/paper.webp') center/cover;color:#28251e;border:0;box-shadow:4px 4px #87775e,8px 8px #101719;padding:18px;margin:0}
+.monitor-record h2{font:700 22px var(--serif);color:#28251e}
+.monitor-record p,.monitor-record pre{color:#332c23;font-family:var(--serif);font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#coverageProgress{background:#c5b79c55;padding:8px;color:#332c23}
+@media(max-width:1100px){#replay-console{grid-template-columns:1fr}.monitor-record{margin-top:10px}}
+@media(max-width:700px){.monitor-shell{grid-template-columns:1fr}.camera-rail{flex-direction:row;flex-wrap:wrap}.camera-map{display:none}}
+</style><style>
+body{background:#101719 url('assets/ui-r15/fracture.webp') center/cover fixed;color:#e8dfcb}h1{font-family:"Songti SC","SimSun",serif}.monitor-shell{display:grid;grid-template-columns:135px minmax(0,1fr);gap:18px}.camera-rail{display:flex;flex-direction:column;gap:10px;padding-top:12px}.camera-rail button{min-height:48px;background:#172123;border:1px solid #65716a}.camera-rail button.active{background:#8d302c;color:#fff;border-color:#b16b5a}.monitor-content{min-width:0}#replay-console{grid-template-columns:minmax(0,1fr) 190px}#views article{background:#0d1517;border:1px solid #78857d;padding:5px}.screen:after{background:none;box-shadow:none}section{background:#101719d9;border-color:#53605c}#activity-index{border-top:3px solid #8d302c}#seek,#local{accent-color:#b54c3f}#master{display:block;margin:0 0 10px;width:max-content;background:#11191b}button,select{background:#263331;border-color:#65716a}#play{background:#ded0b4;color:#171b1a}@media(max-width:900px){.monitor-shell{grid-template-columns:1fr}.camera-rail{flex-direction:row}.camera-rail button{flex:1}#replay-console{grid-template-columns:1fr}}
+</style><style>
+:root{--serif:"Noto Serif CJK SC","Songti SC","SimSun",serif;--paper:#e3d7bd;--line:#59625c}
+body{background:transparent;color:var(--paper);font-family:var(--serif);font-size:14px}main{padding:10px 0 24px}.monitor-heading{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #5b6259;margin-bottom:10px}.monitor-heading h1{font:600 28px/1.4 var(--serif);border:0;padding:0;margin:0 0 10px}.monitor-heading span{font:11px Georgia,serif;letter-spacing:.13em;color:#a9a18f}.reconstruction-label{font-size:11px;color:#a9a18f;margin:0 0 12px}.monitor-shell{grid-template-columns:155px minmax(0,1fr);gap:20px}.camera-rail{padding:16px 12px;background:linear-gradient(135deg,#26303080,#11171980);border-top:1px solid #74796b;align-self:start}.camera-rail h2{font:600 20px var(--serif);margin:0}.camera-rail>small{font:10px Georgia,serif;letter-spacing:.12em;color:#a9a18f;margin-bottom:12px}.camera-rail button{font-family:var(--serif);text-align:left;padding:13px 10px 13px 34px;position:relative;border:0;border-bottom:1px solid #535c55;background:#182123}.camera-rail button:before{content:'';position:absolute;left:10px;top:18px;width:14px;height:10px;border:1px solid #bfb49b;border-radius:2px}.camera-rail button b,.camera-rail button small{display:block}.camera-rail button b{font:600 16px Georgia,serif}.camera-rail button small{font-size:12px;color:inherit;margin-top:5px}.camera-rail button.active{background:linear-gradient(100deg,#81392f,#422824);box-shadow:inset 3px 0 #bd7961;clip-path:polygon(0 0,100% 2%,97% 95%,0 100%)}#master{font:24px Georgia,serif;border:0;background:none;padding:0;margin:0 0 8px;letter-spacing:.08em}#replay-console{display:block}#views{gap:12px}#views article{padding:7px;background:#0b1112;border:1px solid #72796d;box-shadow:0 5px 18px #0007}#views article h2{font:600 13px var(--serif);margin:0;padding:6px 5px;color:#e3d7bd}.screen{border:1px solid #3e4946}.screen:after{display:none}.stamp{font:11px ui-monospace,monospace}.transport{background:linear-gradient(180deg,#252d2c,#141b1c);border:1px solid #60685e;padding:12px 16px;margin-top:0}.transport-heading{display:flex;justify-content:space-between;font-size:12px}.transport-heading span{font:11px Georgia,serif;color:#aaa28f}#markers{height:18px;background:repeating-linear-gradient(90deg,#a9aa9840 0 1px,transparent 1px 5%);border-bottom:1px solid #626a61}#seek,#local{accent-color:#a74738;height:16px}.transport-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.transport-controls button{font-family:var(--serif);background:#1b2424;border:1px solid #626a61;min-height:34px}.transport-controls #play{background:#ded0b4;color:#182020;min-width:80px}#activity-index{margin:16px 0;background:#101719a0;border:0;border-top:1px solid #7a8073;padding:12px 0}#activity-index strong{font:600 19px var(--serif)}#activity-index #clips{display:flex;overflow-x:auto;gap:8px;padding:6px 0 12px;scrollbar-width:thin}#activity-index #clips button{flex:0 0 155px;min-height:72px;white-space:normal;text-align:left;padding:24px 10px 10px;background:#202929;border:1px solid #58635b;font-family:var(--serif)}#activity-index #clips button:before{top:6px;left:10px;color:#c9b89c}#activity-index #clips button.active{background:#74382e;border-color:#b87b65}.observation-ledger{background:#d3c5ab url('assets/ui-r17/paper.webp') repeat;color:#302a22;border:0;padding:20px 24px;box-shadow:4px 5px #81745e,8px 10px #111719}.observation-ledger h2{font:600 20px var(--serif);color:#302a22}.observation-ledger p,.observation-ledger pre{color:#302a22}.observation-ledger #coverageProgress{background:#bfb19755;color:#302a22;white-space:pre-wrap}button,select{font-family:var(--serif)}@media(max-width:800px){.monitor-shell{grid-template-columns:1fr}.camera-rail{flex-direction:row;flex-wrap:wrap}.camera-rail h2,.camera-rail>small{display:none}}
+</style><main><div class="monitor-shell"><aside class="camera-rail"><h2>监控系统</h2><small>SURVEILLANCE</small><header class="rail-title">监控系统</header><button id="mode1"><strong>CAM 01</strong><small>走廊入口</small></button><button id="mode2"><strong>CAM 02</strong><small>工作室内部</small></button><button class="active" id="modeBoth"><strong>SYNC</strong><small>双路对照</small></button> <img alt="工作室空间示意" class="camera-map" src="e12.svg"/><p class="reconstruction-label">虚构案件 · 监控画面为人物素材与三维场景实时合成，并非实拍录像。</p></aside><div class="monitor-content"><div id="replay-console"><div id="replay-main"><div id="views"><article id="C1-panel"><h2>C1 · 走廊</h2><div class="screen"><div class="jump-cover" hidden=""></div><canvas height="300" id="C1-view" width="480"></canvas><div class="stamp"><span>C1 / REC</span><span id="C1-clock"></span></div></div><details><summary>画面设置</summary><select id="C1-fov"><option>56</option><option>90</option><option>120</option></select><input id="C1-audit" type="checkbox"/>入口边界<p id="C1-coverage"></p></details><div hidden=""><input id="C1-seek"/><span id="C1-status"></span><button id="C1-play"></button></div></article><article id="C2-panel"><h2>C2 · 室内</h2><div class="screen"><div class="jump-cover" hidden=""></div><canvas height="300" id="C2-view" width="480"></canvas><div class="stamp"><span>C2 / REC</span><span id="C2-clock"></span></div></div><details><summary>画面设置</summary><select id="C2-mix"><option value=".3">30%</option><option value="1">理想反射</option><option value="0">关闭</option></select><pre id="C2-stats"></pre><button id="frameAudit">生成当前同帧对照</button><div id="frameResults" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div></details><div hidden=""><input id="C2-seek"/><span id="C2-status"></span><button id="C2-play"></button></div></article></div><section class="playback-deck"><strong id="master"></strong><strong>完整录像时间轴</strong><div id="markers"></div><input id="seek" max="36720" min="0" step="1" type="range"/><small>08:00:00 — 18:12:00</small><div class="transport-controls"><button id="prev">上一段</button><button id="next">下一段</button><button id="back">−10秒</button><button id="play">播放</button><button id="forward">+10秒</button><select id="speed"><option>1</option><option>4</option><option>16</option><option>60</option></select> 倍速</div><label><input checked="" id="auto" type="checkbox"/>自动跳过无索引时段</label><p id="notice" role="status"></p><p id="playback-health"></p><div hidden="" id="localwrap"><small id="localtitle"></small><input id="local" max="10" min="0" step=".1" type="range"/></div></section></div><section class="monitor-record"><h2>录像观察记录</h2><p>播放过程中会自动累计当前可见机位的实际观看进度。暂停、切换倍速或拖动回看不会清除已观看部分；直接跳过的时间不计入。每段完整观看后自动收藏，无须手动保存。</p><pre id="coverageProgress"></pre><p id="watchStatus" role="status">尚未开始观察。</p><p id="saveStatus" role="status"></p></section></div><section><details><summary>同步信息</summary><p id="sync"></p><p>两路使用同一模拟时间，不证明真实录像误差或证据充分性。</p></details></section><section id="activity-index"><strong>共享活动索引 · 15段</strong><p>选择即播放；勾选自动跳过时自动接续下一段。无活动时段可自由回查。</p><div id="clips"></div></section></div></div></main><script src="cctv-bundle.js"></script><script src="cctv-art.js"></script><script src="cctv-sprites.js"></script><script src="cctv-cache.js"></script><script src="cctv-video.js"></script><script>
+
+function humanPose(name,x,y,heading,walking,t,color,fall=0,gesture=0){
+ const out=[], skin=[172,151,132], pants=[68,76,82];
+ const F=[Math.cos(heading),Math.sin(heading),0], R=[-F[1],F[0],0];
+ const q=Math.max(0,Math.min(1,fall)), a=q*q*(3-2*q)*Math.PI/2;
+ const U=[F[0]*Math.sin(a),F[1]*Math.sin(a),Math.cos(a)];
+ const D=[F[0]*Math.cos(a),F[1]*Math.cos(a),-Math.sin(a)];
+ const hipZ=Math.max(.19,.84*Math.cos(a)+.12*Math.sin(a));
+ const P=(r,f,z)=>[x+R[0]*r+D[0]*f+U[0]*z,y+R[1]*r+D[1]*f+U[1]*z,hipZ+D[2]*f+U[2]*z];
+ const dot=(a,b)=>a.reduce((v,k,i)=>v+k*b[i],0);
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function box(part,center,basis,w,d,h,col){
+  out.push({n:name,part,round:['head','face','hair','thigh','shin','upper arm','forearm','hand'].includes(part),center,basis,radius2:(w*w+d*d+h*h)/4,lo:[-w/2,-d/2,-h/2],hi:[w/2,d/2,h/2],col});
+ }
+ function limb(part,A,B,w,d,col){
+  let v=B.map((k,i)=>k-A[i]), len=Math.hypot(...v), axis=v.map(k=>k/len);
+  let side=R.map((k,i)=>k-dot(R,axis)*axis[i]), norm=Math.hypot(...side);
+  side=side.map(k=>k/norm);
+  box(part,A.map((k,i)=>(k+B[i])/2),[side,cross(axis,side),axis],w,d,len+.035,col);
+ }
+ box('body',P(0,0,.31),[R,D,U],.38,.25,.64,color);
+ box('head',P(0,0,.75),[R,D,U],.20,.20,.23,skin);
+ box('hair',P(0,-.025,.81),[R,D,U],.20,.19,.15,[42,39,38]);
+ box('face',P(0,.105,.75),[R,D,U],.13,.025,.13,skin.map(v=>Math.min(255,v+15)));
+ let gait=name==='林晚宁'?1.42:name==='陈序'?1.88:name==='周予安'?1.58:1.68;
+ let gaitPhase=name==='林晚宁'?.55:name==='陈序'?1.75:name==='周予安'?2.35:.15;
+ let strideScale=name==='林晚宁'?.16:name==='陈序'?.22:.19;
+ let phase=t*2*Math.PI*gait+gaitPhase;
+ for(let j of [-1,1]){
+  let stride=walking?j*Math.sin(phase)*strideScale:0;
+  let lift=walking?Math.max(0,j*Math.cos(phase))*.10:0;
+  let hip=P(j*.105,0,0), knee=P(j*.105,stride*.55+.035,-.39), foot=P(j*.105,stride,-.76+lift);
+  limb('thigh',hip,knee,.13,.14,pants);limb('shin',knee,foot,.105,.11,pants);
+  box('shoe',P(j*.105,stride+.045,-.79+lift),[R,D,U],.12,.22,.09,pants);
+  let g=j===1?gesture:0;
+  let shoulder=P(j*.235,0,.53), elbow=P(j*.25,-stride*.55+.27*g,.29+.24*g), hand=P(j*.25,-stride+.49*g,.06+.48*g);
+  if(j===1 && gesture>0){
+   box('G07 grip',P(j*.25,-stride+.43*g,.10+.48*g),[R,D,U],.065,.065,.25,[53,71,75]);
+   box('G07 ring',P(j*.25,-stride+.46*g,.12+.48*g),[R,D,U],.071,.071,.035,[201,140,72]);
+   box('G07 head',P(j*.25,-stride+.62*g,.24+.48*g),[R,D,U],.24,.12,.09,[132,151,155]);
+   for(const side of [-1,1])box('G07 end',P(j*.25+side*.10,-stride+.62*g,.24+.48*g),[R,D,U],.04,.12,.09,[194,204,202]);
+  }
+  limb('upper arm',shoulder,elbow,.105,.11,color);limb('forearm',elbow,hand,.09,.09,color);box('hand',hand,[R,D,U],.075,.075,.105,skin);
+ }
+ return out;
+}
+
+// Candidate staging only. Door crossing at the original event second.
+const WALK=1.2, DOOR_HALF=1/WALK;
+const doorY=(direction,dt)=>(direction==='in'?1:-1)*dt*WALK;
+const C1=(()=>{
+const cams=[['C1',5.4,-2.7,2.65,1.6,-.8,1.05],['C2',2,2,2.8,6,7.65,-.7],['P1',1.5,3.5,1.65,1.5,4.6,.75],['P2',8.2,5.2,1.65,8.3,6.1,.9]];
+const items=[
+['个人工作台',.5,4,2,1.2,.75,'#a9c4cc'],['公共模型桌',3.3,.5,2.5,1,.85,'#a9c4cc'],['公共制作台',7.1,5.6,2.4,1,.9,'#a9c4cc'],['材料区',8.4,.5,1.2,2,1.8,'#c3bba9'],['高大储物柜',4,2.5,1,2,2.4,'#778594'],['玻璃展示柜',4,7.65,4,.35,2.2,'#9acbd5']];
+const plus=(a,b)=>a.map((v,i)=>v+b[i]),minus=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k),unit=a=>scale(a,1/Math.hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function geometry(){const out=[];function B(n,x,y,z,w,d,h,col){out.push({n,lo:[x,y,z],hi:[x+w,y+d,z+h],col})}
+const colors=[[202,153,105],[202,153,105],[98,145,200],[170,110,136],[69,85,99]];
+items.slice(0,5).forEach((v,i)=>{if(true)B(v[0],v[1],v[2],0,v[3],v[4],v[5],colors[i])});
+B('base',4,7.65,0,4,.35,.5,[69,132,145]);B('backboard',4,7.98,.5,4,.02,1.7,[139,128,147]);
+// Cabinet envelope and front glass plane remain at the accepted coordinates.
+const frame=[38,79,88];
+for(const x of [4,5.32,6.65,7.96])B('glass-frame',x,7.65,.5,.055,.33,1.7,frame);
+for(const z of [.5,1.06,1.62,2.16])B('glass-shelf',4,7.65,z,4,.33,.055,frame);
+B('floor',0,-3.8,-.1,10,11.8,.1,[183,178,161]);
+const w=[195,199,201];B('wall',0,0,0,.08,8,3.3,w);B('wall',9.92,0,0,.08,8,3.3,w);B('wall',0,7.92,0,4,.08,3.3,w);B('wall',8,7.92,0,2,.08,3.3,w);B('wall',4,7.92,2.2,4,.08,1.1,w);B('wall',4,7.92,0,4,.08,.5,w);B('wall',0,0,0,1,.08,3.3,w);B('wall',2.2,0,0,7.8,.08,3.3,w);B('lintel',1,0,2.2,1.2,.08,1.1,w);B('ceiling',0,0,3.3,10,8,.1,w);B('wall',0,-3.8,0,.08,3.8,3.3,w);B('wall',0,-3.8,0,10,.08,3.3,w);B('wall',9.92,-3.8,0,.08,3.8,3.3,w);B('ceiling',0,-3.8,3.3,10,3.8,.1,w);
+return out}
+function nearest(o,d,bs){let best=null,limit=Infinity;
+const ox=o[0],oy=o[1],oz=o[2],dx=d[0],dy=d[1],dz=d[2];
+for(const b of bs){
+let X=ox,Y=oy,Z=oz,A=dx,B=dy,C=dz;
+if(b.basis){
+let x=ox-b.center[0],y=oy-b.center[1],z=oz-b.center[2];
+let p=x*dx+y*dy+z*dz, rr=b.radius2;
+if(x*x+y*y+z*z-p*p>rr || p>Math.sqrt(rr))continue;
+let r=b.basis[0],f=b.basis[1],u=b.basis[2];
+X=r[0]*x+r[1]*y+r[2]*z;Y=f[0]*x+f[1]*y+f[2]*z;Z=u[0]*x+u[1]*y+u[2]*z;
+A=r[0]*dx+r[1]*dy+r[2]*dz;B=f[0]*dx+f[1]*dy+f[2]*dz;C=u[0]*dx+u[1]*dy+u[2]*dz;
+}
+if(b.round){const rx=b.hi[0],ry=b.hi[1],rz=b.hi[2],xx=X/rx,yy=Y/ry,zz=Z/rz,aa=A/rx,bb=B/ry,cc=C/rz;let qa=aa*aa+bb*bb+cc*cc,qb=xx*aa+yy*bb+zz*cc,qc=xx*xx+yy*yy+zz*zz-1,disc=qb*qb-qa*qc;if(disc<0)continue;let tt=(-qb-Math.sqrt(disc))/qa;if(tt<=.00001)tt=(-qb+Math.sqrt(disc))/qa;if(tt>.00001&&tt<limit){let nx=(X+A*tt)/(rx*rx),ny=(Y+B*tt)/(ry*ry),nz=(Z+C*tt)/(rz*rz),nn=Math.hypot(nx,ny,nz),v=b.basis;limit=tt;best={t:tt,b,axis:2,normal:[(v[0][0]*nx+v[1][0]*ny+v[2][0]*nz)/nn,(v[0][1]*nx+v[1][1]*ny+v[2][1]*nz)/nn,(v[0][2]*nx+v[1][2]*ny+v[2][2]*nz)/nn]}}continue;}
+let l=-Infinity,h=Infinity,axis=0;
+for(let i=0;i<3;i++){let O=i===0?X:i===1?Y:Z,D=i===0?A:i===1?B:C;
+if(Math.abs(D)<1e-9){if(O<b.lo[i]||O>b.hi[i]){l=Infinity;break}continue}
+let a=(b.lo[i]-O)/D,z=(b.hi[i]-O)/D;if(a>z){let tmp=a;a=z;z=tmp}if(a>l){l=a;axis=i}h=Math.min(h,z);if(l>h)break}
+if(l>h||h<.00001)continue;let t=l>.00001?l:h;if(t<limit){limit=t;best={t,b,axis}}
+}return best}
+function shade(h){return h?h.b.col.map(v=>v*[.82,.92,1][h.axis]):[207,216,222]}
+
+const events=[{"time": "08:05", "person": "许知夏", "direction": "in"}, {"time": "16:12", "person": "林晚宁", "direction": "in"}, {"time": "16:30", "person": "林晚宁", "direction": "out"}, {"time": "16:37", "person": "陈序", "direction": "in"}, {"time": "17:00", "person": "陈序", "direction": "out"}, {"time": "17:18", "person": "周予安", "direction": "in"}, {"time": "17:52", "person": "周予安", "direction": "out"}, {"time": "18:10", "person": "林晚宁", "direction": "in"}];
+const $=id=>document.getElementById('C1-'+id), cv=$('view'),ctx=cv.getContext('2d'), W=cv.width,H=cv.height;
+const start=8*3600,end=18*3600+12*60, toSec=t=>+t.slice(0,2)*3600+ +t.slice(3)*60;
+events.forEach(e=>e.sec=toSec(e.time));
+const o=cams[0].slice(1,4),f=unit(minus(cams[0].slice(4,7),o)),right=unit(cross(f,[0,0,1])),up=cross(right,f);
+const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
+const colors={'许知夏':[118,145,158],'林晚宁':[155,119,108],'陈序':[105,132,112],'周予安':[119,112,145]};
+let k, rays=[],depth=[],bg,staticBoxes=geometry(), visualBoxes=cctvVisualGeometry(staticBoxes), t=start,playing=false,last=0,raf=0;
+function project(p){let v=minus(p,o),z=dot(v,f);return z<=0?null:[W/2+dot(v,right)/z*W/(2*k),H/2-dot(v,up)/z*W/(2*k),z]}
+function build(){lastKey=null;k=Math.tan(+$('fov').value*Math.PI/360);bg=ctx.createImageData(W,H);rays=[];depth=[];
+const fov=$('fov').value;
+if(cctvCache.ready&&cctvCache.C1[fov]){
+ bg=cctvCache.C1[fov];depth=cctvCache.C1Depth[fov];render();return;
+}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=unit(plus(f,plus(scale(right,(2*(x+.5)/W-1)*k),scale(up,(H-2*(y+.5))/W*k)))),h=nearest(o,d,staticBoxes),vh=nearest(o,d,visualBoxes),i=y*W+x,col=cctvSensor(cctvColor(vh,o,d),i,W,H);rays.push(d);depth.push(h?h.t:Infinity);bg.data.set([...col,255],4*i)}render()}
+function person(e,dt){return humanPose(e.person,1.6,doorY(e.direction,dt),e.direction==='in'?Math.PI/2:-Math.PI/2,true,dt,colors[e.person]);}
+let lastKey=null;
+function render(){let active=events.find(e=>{const y=doorY(e.direction,t-e.sec);return y>=-3.65&&y<=1;}), key=JSON.stringify([active?t:null,$("audit").checked,cctvSpriteRevision]); if(key!==lastKey||$("audit").checked){lastKey=key;let im=ctx.createImageData(W,H);im.data.set(bg.data);
+if(active){const dt=t-active.sec;
+ cctvPaintPeople(im,[{name:active.person,x:1.6,y:doorY(active.direction,dt),
+  heading:active.direction==='in'?Math.PI/2:-Math.PI/2,walk:true,time:t}],
+  {o,f,r:right,u:up,k,W,H},(i,z)=>z<depth[i]+.12);
+}
+ctx.putImageData(im,0,0);}
+$('clock').textContent=fmt(t);$('seek').value=t-start;
+$('status').textContent=playing?'播放中':'暂停';$('play').textContent=playing?'暂停':'播放';
+if($('audit').checked){let corners=[[1,0,0],[2.2,0,0],[2.2,0,2.2],[1,0,2.2]].map(project);ctx.strokeStyle='#ffcf67';ctx.lineWidth=2;ctx.beginPath();corners.forEach((p,i)=>{if(p)i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.stroke();let count=corners.filter(p=>p&&p[0]>=0&&p[0]<W&&p[1]>=0&&p[1]<H).length;$('coverage').textContent='门口四角入画：'+count+'/4（仅投影检查，不证明完整人员覆盖）';}else $('coverage').textContent='';
+}
+function fmt(t){t=Math.floor(t);return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')}
+
+
+return {build,renderAt(v,visible=true){t=v;if(visible){if(window.cctvVideoDraw&&window.cctvVideoDraw('C1',v))return;render();}},events,start,end,getTime:()=>t};})();const C2=(()=>{
+const items=[
+['个人工作台',.5,4,2,1.2,.75,'#a9c4cc'],['公共模型桌',3.3,.5,2.5,1,.85,'#a9c4cc'],['公共制作台',7.1,5.6,2.4,1,.9,'#a9c4cc'],['材料区',8.4,.5,1.2,2,1.8,'#c3bba9'],['高大储物柜',4,2.5,1,2,2.4,'#778594'],['玻璃展示柜',4,7.65,4,.35,2.2,'#9acbd5']];
+const cams=[['C1',1.6,-.7,2.8,1.6,0,1.2],['C2',2,2,2.8,6,7.65,-.7],['P1',1.5,3.5,1.65,1.5,4.6,.75],['P2',8.2,5.2,1.65,8.3,6.1,.9]];
+const plus=(a,b)=>a.map((v,i)=>v+b[i]),minus=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k),unit=a=>scale(a,1/Math.hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function geometry(){const out=[];function B(n,x,y,z,w,d,h,col){out.push({n,lo:[x,y,z],hi:[x+w,y+d,z+h],col})}
+const colors=[[202,153,105],[202,153,105],[98,145,200],[170,110,136],[69,85,99]];
+items.slice(0,5).forEach((v,i)=>{if(true)B(v[0],v[1],v[2],0,v[3],v[4],v[5],colors[i])});
+B('base',4,7.65,0,4,.35,.5,[69,132,145]);B('backboard',4,7.98,.5,4,.02,1.7,[139,128,147]);
+// Cabinet envelope and front glass plane remain at the accepted coordinates.
+const frame=[38,79,88];
+for(const x of [4,5.32,6.65,7.96])B('glass-frame',x,7.65,.5,.055,.33,1.7,frame);
+for(const z of [.5,1.06,1.62,2.16])B('glass-shelf',4,7.65,z,4,.33,.055,frame);
+B('floor',0,-1.5,-.1,10,9.5,.1,[183,178,161]);
+const w=[195,199,201];B('wall',0,0,0,.08,8,3.3,w);B('wall',9.92,0,0,.08,8,3.3,w);B('wall',0,7.92,0,4,.08,3.3,w);B('wall',8,7.92,0,2,.08,3.3,w);B('wall',4,7.92,2.2,4,.08,1.1,w);B('wall',4,7.92,0,4,.08,.5,w);B('wall',0,0,0,1,.08,3.3,w);B('wall',2.2,0,0,7.8,.08,3.3,w);B('lintel',1,0,2.2,1.2,.08,1.1,w);B('ceiling',0,0,3.3,10,8,.1,w);
+return out}
+function nearest(o,d,bs){let best=null,limit=Infinity;
+const ox=o[0],oy=o[1],oz=o[2],dx=d[0],dy=d[1],dz=d[2];
+for(const b of bs){
+let X=ox,Y=oy,Z=oz,A=dx,B=dy,C=dz;
+if(b.basis){
+let x=ox-b.center[0],y=oy-b.center[1],z=oz-b.center[2];
+let p=x*dx+y*dy+z*dz, rr=b.radius2;
+if(x*x+y*y+z*z-p*p>rr || p>Math.sqrt(rr))continue;
+let r=b.basis[0],f=b.basis[1],u=b.basis[2];
+X=r[0]*x+r[1]*y+r[2]*z;Y=f[0]*x+f[1]*y+f[2]*z;Z=u[0]*x+u[1]*y+u[2]*z;
+A=r[0]*dx+r[1]*dy+r[2]*dz;B=f[0]*dx+f[1]*dy+f[2]*dz;C=u[0]*dx+u[1]*dy+u[2]*dz;
+}
+if(b.round){const rx=b.hi[0],ry=b.hi[1],rz=b.hi[2],xx=X/rx,yy=Y/ry,zz=Z/rz,aa=A/rx,bb=B/ry,cc=C/rz;let qa=aa*aa+bb*bb+cc*cc,qb=xx*aa+yy*bb+zz*cc,qc=xx*xx+yy*yy+zz*zz-1,disc=qb*qb-qa*qc;if(disc<0)continue;let tt=(-qb-Math.sqrt(disc))/qa;if(tt<=.00001)tt=(-qb+Math.sqrt(disc))/qa;if(tt>.00001&&tt<limit){let nx=(X+A*tt)/(rx*rx),ny=(Y+B*tt)/(ry*ry),nz=(Z+C*tt)/(rz*rz),nn=Math.hypot(nx,ny,nz),v=b.basis;limit=tt;best={t:tt,b,axis:2,normal:[(v[0][0]*nx+v[1][0]*ny+v[2][0]*nz)/nn,(v[0][1]*nx+v[1][1]*ny+v[2][1]*nz)/nn,(v[0][2]*nx+v[1][2]*ny+v[2][2]*nz)/nn]}}continue;}
+let l=-Infinity,h=Infinity,axis=0;
+for(let i=0;i<3;i++){let O=i===0?X:i===1?Y:Z,D=i===0?A:i===1?B:C;
+if(Math.abs(D)<1e-9){if(O<b.lo[i]||O>b.hi[i]){l=Infinity;break}continue}
+let a=(b.lo[i]-O)/D,z=(b.hi[i]-O)/D;if(a>z){let tmp=a;a=z;z=tmp}if(a>l){l=a;axis=i}h=Math.min(h,z);if(l>h)break}
+if(l>h||h<.00001)continue;let t=l>.00001?l:h;if(t<limit){limit=t;best={t,b,axis}}
+}return best}
+function shade(h){return h?h.b.col.map(v=>v*[.82,.92,1][h.axis]):[207,216,222]}
+
+const $=id=>document.getElementById('C2-'+id),cv=$('view'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+const start=28800,end=65520,toSec=s=>+s.slice(0,2)*3600+ +s.slice(3,5)*60;
+const events=['08:05','16:12','16:20','16:30','16:37','16:40','17:00','17:18','17:20','17:28','17:31','17:39','17:40','17:52','18:10'].map(time=>({time,sec:toSec(time)}));
+const colors={'许知夏':[118,145,158],'林晚宁':[155,119,108],'陈序':[105,132,112],'周予安':[119,112,145]};
+// Keyframes are candidate staging, not additional evidence. Coordinates are metres.
+const tracks={
+'许知夏':[['08:05',1.6,0],['08:06',2.95,3.95],['17:31',2.95,3.95],['17:38',6.6,5.2],['17:39',6.6,5.2],['18:12',6.6,5.2]],
+'林晚宁':[['16:12',1.6,0],['16:13',3.05,6.35],['16:15',2.55,5.55],['16:22',2.55,5.55],['16:25',2.85,6.0],['16:29',2.85,6.0],['16:30',1.6,0]],
+'陈序':[['16:37',1.6,0],['16:38',3.05,6.35],['16:40',3.2,5.35],['16:43',3.35,4.9],['16:55',3.35,4.9],['16:59',3.05,6.35],['17:00',1.6,0]],
+'周予安':[['17:18',1.6,0],['17:19',3.05,6.35],['17:27',3.05,6.35],['17:28',6.6,4.15],['17:36',6.6,4.55],['17:52',1.6,0]]};
+const visits=Object.entries(tracks).map(([name,keys])=>({name,keys:keys.map(([s,x,y])=>[toSec(s),x,y])}));
+visits.push({name:'林晚宁',keys:[['18:10',1.6,0],['18:11',5.65,6.65],['18:12',5.65,6.65]].map(([s,x,y])=>[toSec(s)+(s.length>5?+s.slice(6):0),x,y])});
+// Route around the high cabinet via its north edge; keep original endpoint times.
+for(const visit of visits){
+ const k=visit.keys;
+ if(k[0][2]===0)k.splice(1,0,[k[0][0]+DOOR_HALF,1.6,1]);
+ if(k.at(-1)[2]===0)k.splice(k.length-1,0,[k.at(-1)[0]-DOOR_HALF,1.6,1]);
+}
+function route(a,b){
+ const p=a.slice(1),q=b.slice(1);
+ if(p[0]===q[0]&&p[1]===q[1])return [p,q];
+ if(p[0]>5&&q[0]<4)return [p,[5.65,3.85],[5.65,2.0],[3.05,2.0],[3.6,3.35],q];
+ if(p[0]<4&&q[0]>5){
+  if(p[1]<2)return [p,[3.05,2.0],[3.6,5.65],[5.65,5.65],q];
+  return [p,[3.65,5.65],[5.65,5.65],q];
+ }
+ if(p[1]<=1.01&&q[1]>4)return [p,[3.05,2.0],[3.6,3.35],[3.6,5.65],q];
+ if(q[1]<=1.01&&p[1]>4)return [p,[3.65,5.65],[3.65,3.55],[3.05,2.0],q];
+ return [p,q];
+}
+function sample(v,t){
+ let k=v.keys, first=k[0],last=k.at(-1);
+ if(t<first[0]||t>last[0])return null;
+ let i=k.findIndex(p=>p[0]>=t);
+ if(i===0)return [...first.slice(1),false];
+ let a=k[i-1],b=k[i],pts=route(a,b);
+ let lengths=pts.slice(1).map((p,j)=>Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]));
+ let total=lengths.reduce((x,y)=>x+y,0);
+ if(!total)return [...a.slice(1),false];
+ // Enter immediately; other movements arrive at their original keyframe.
+ // Keep short repositioning visibly continuous across several frames instead of compressing it into the final fraction of a second.
+ let duration=Math.min(Math.max(total/WALK,3),b[0]-a[0]), begin=a[2]<=1?a[0]:Math.max(a[0],b[0]-duration);
+ let d=Math.max(0,Math.min(total,(t-begin)*total/duration));
+ for(let j=0;j<lengths.length;j++){
+  if(d<=lengths[j]||j===lengths.length-1){
+   let q=lengths[j]?Math.min(1,d/lengths[j]):0;
+   return [pts[j][0]+(pts[j+1][0]-pts[j][0])*q,pts[j][1]+(pts[j+1][1]-pts[j][1])*q,t>=begin&&t<begin+duration];
+  }d-=lengths[j];
+ }
+}
+let lastActorStates=[];
+function actors(t,toolOnly=false){let out=[];lastActorStates=[];for(let v of visits){
+ let p=sample(v,t);if(!p)continue;
+ let [x,y,walk]=p, before=sample(v,t-.08)||p, after=sample(v,t+.08)||p;
+ let dx=after[0]-before[0],dy=after[1]-before[1],heading;
+ if(Math.hypot(dx,dy)>.001)heading=Math.atan2(dy,dx);
+ else {let k=v.keys, idx=k.findIndex(a=>a[0]>=t);if(idx<0)idx=k.length-1;
+ let a=k[Math.max(0,idx-1)],b=k[idx];heading=Math.atan2(b[2]-a[2],b[1]-a[1]);
+ if(a[1]===b[1]&&a[2]===b[2])heading=Math.PI/2;}
+ let dt=t-toSec('17:39');
+ // The victim remains upright until the prop reaches the contact plane.
+ // The short delay makes cause and reaction visually legible; it does not assert a forensic time of death.
+ let fall=v.name==='许知夏'?Math.max(0,Math.min(1,(dt-.48)/1.35)):0;
+ if(v.name==='许知夏' && fall>0){heading=Math.PI/2;walk=false;y+=.26*fall;}
+ // A staged, continuous wind-up -> contact -> recovery sequence.
+ let gesture=0;
+ if(v.name==='周予安' && dt>=-2.6 && dt<=1.65){
+  heading=Math.atan2(5.2-y,6.6-x);walk=false;
+  if(dt<-.85) gesture=.62*Math.max(0,(dt+2.6)/1.75);
+  else if(dt<.12) gesture=.62+.38*Math.max(0,(dt+.85)/.97);
+  else gesture=Math.max(0,1-(dt-.12)/1.53);
+ }
+ if(!toolOnly||gesture>0)out.push(...humanPose(v.name,x,y,heading,walk,t,colors[v.name],fall,gesture));
+ lastActorStates.push({name:v.name,x,y,heading,walk,time:t,fall,gesture});
+ }return out}
+const o=cams[1].slice(1,4),f=unit(minus(cams[1].slice(4,7),o)),r=unit(cross(f,[0,0,1])),u=cross(r,f),k=Math.tan(80*Math.PI/360);
+let t=start,playing=false,last=0,raf=0, rays=[],bg,staticBoxes=geometry(),visualBoxes=cctvVisualGeometry(staticBoxes);
+function build(){lastKey=null;bg=ctx.createImageData(W,H);rays=[];
+if(cctvCache.ready){render();return;}
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){let d=unit(plus(f,plus(scale(r,(2*(x+.5)/W-1)*k),scale(u,(1-2*(y+.5)/H)*k*H/W)))),h=nearest(o,d,staticBoxes),gt=(7.65-o[1])/d[1],q=plus(o,scale(d,gt)),g=d[1]>0&&gt>0&&(!h||gt<h.t)&&q[0]>=4&&q[0]<=8&&q[2]>=.5&&q[2]<=2.2,rd=[d[0],-d[1],d[2]],ro=plus(q,scale(rd,.0001)),rh=g?nearest(ro,rd,staticBoxes):null;const vh=nearest(o,d,visualBoxes),vrh=g?nearest(ro,rd,visualBoxes):null;rays.push({d,h,g,gt,rd,ro,rh,base:cctvColor(vh,o,d),ref:g?cctvColor(vrh,ro,rd):null});}render()}
+let lastKey=null,baseFrame=null,baseMix=null;
+// R9 portraits make the old per-pixel body intersections redundant. Keep the
+// original tool geometry in the decisive seconds; static backgrounds and
+// occlusion distances are precomputed from the unchanged camera coordinates.
+function renderCached(){
+ const bs=actors(t,true),mix=$('mix').value,m=+mix;
+ const key=JSON.stringify([mix,lastActorStates,cctvSpriteRevision]);
+ if(key!==lastKey){
+  lastKey=key;
+  const im=ctx.createImageData(W,H),meta=cctvCache.meta;
+  im.data.set(cctvCache.C2[mix].data);
+  const tools=bs.filter(b=>b.part?.startsWith('G07')),toolPixels=[];
+  if(tools.length){
+   const directBounds=cctvBounds(tools,o,f,r,u,k,W,H);
+   const reflectedBounds=cctvBounds(tools,o,f,r,u,k,W,H,true);
+   for(let i=0;i<W*H;i++){
+    const direct=cctvInBounds(i,W,directBounds),reflect=m>0&&meta[i*4+3]&&cctvInBounds(i,W,reflectedBounds);
+    if(!direct&&!reflect)continue;
+    const x=i%W,y=(i/W)|0;
+    const d=unit(plus(f,plus(scale(r,(2*(x+.5)/W-1)*k),scale(u,(1-2*(y+.5)/H)*k*H/W))));
+    if(direct){
+     const h=nearest(o,d,tools);
+     if(h&&h.t<meta[i*4]){
+      toolPixels.push([i,cctvSensor(cctvColor(h,o,d),i,W,H)]);
+      continue;
+     }
+    }
+    if(reflect){
+     const gt=meta[i*4+1],point=plus(o,scale(d,gt)),rd=[d[0],-d[1],d[2]],ro=plus(point,scale(rd,.0001));
+     const h=nearest(ro,rd,tools);
+     if(h&&h.t<meta[i*4+2]-gt){
+      const reflected=cctvSensor(cctvColor(h,ro,rd),i,W,H),j=i*4;
+      const base=cctvCache.C2['0'].data;
+      toolPixels.push([i,[0,1,2].map(c=>base[j+c]*(1-m)+reflected[c]*m)]);
+     }
+    }
+   }
+  }
+  cctvPaintPeople(im,lastActorStates,{o,f,r,u,k,W,H},
+   (i,d)=>meta[i*4+3]&&d>meta[i*4+1]&&d<meta[i*4+2]+.12,true,m);
+  cctvPaintPeople(im,lastActorStates,{o,f,r,u,k,W,H},
+   (i,d)=>d<meta[i*4]+.12);
+  for(const [i,col] of toolPixels)im.data.set([...col,255],i*4);
+  ctx.putImageData(im,0,0);
+  $('stats').textContent='人物步态与道具按机位逐帧合成；静态场景已预渲染。';
+ }
+ $('clock').textContent=fmt(t);$('seek').value=t-start;
+}
+function render(){if(cctvCache.ready){renderCached();return;}let bs=actors(t),m=+$('mix').value,key=JSON.stringify([m,bs,cctvSpriteRevision]),stats={};if(key!==lastKey){lastKey=key;let im=ctx.createImageData(W,H);function count(h,kind){if(h){let a=stats[h.b.n]??=[0,0];a[kind]++;if(h.b.part?.startsWith('G07')){let g=stats[h.b.part]??=[0,0];g[kind]++}}}
+// The background and its glass reflection are static for each mix setting.
+if(baseMix!==m||!baseFrame){baseMix=m;baseFrame=ctx.createImageData(W,H);for(let i=0;i<rays.length;i++){let z=rays[i],col=z.g?z.base.map((v,j)=>(.76*v+.24*[115,134,133][j])*(1-m)+z.ref[j]*m):z.base;baseFrame.data.set([...cctvSensor(col,i,W,H),255],4*i)}}
+im.data.set(baseFrame.data);const directBounds=cctvBounds(bs,o,f,r,u,k,W,H),reflectionBounds=cctvBounds(bs,o,f,r,u,k,W,H,true);
+const toolPixels=[];
+for(let i=0;i<rays.length;i++){
+ let z=rays[i],h=cctvInBounds(i,W,directBounds)?nearest(o,z.d,bs):null;
+ if(h&&h.t<(z.g?z.gt:z.h?.t??Infinity)){
+  count(h,0);
+  if(h.b.part?.startsWith('G07'))toolPixels.push([i,cctvSensor(cctvColor(h,o,z.d),i,W,H)]);
+  else if(!CCTV_ACTOR_IMAGES[h.b.n])im.data.set([...cctvSensor(cctvColor(h,o,z.d),i,W,H),255],4*i);
+ }else if(z.g&&cctvInBounds(i,W,reflectionBounds)){
+  let rh=nearest(z.ro,z.rd,bs),visible=rh&&rh.t<(z.rh?.t??Infinity);
+  if(visible){count(rh,1);
+   if(rh.b.part?.startsWith('G07')){
+    let rc=cctvColor(rh,z.ro,z.rd),col=z.base.map((v,j)=>(.76*v+.24*[115,134,133][j])*(1-m)+rc[j]*m);
+    toolPixels.push([i,cctvSensor(col,i,W,H)]);
+   }
+  }
+ }
+}
+cctvPaintPeople(im,lastActorStates,{o,f,r,u,k,W,H},
+ (i,d)=>{let z=rays[i];return z.g&&d>z.gt&&d<z.gt+(z.rh?.t??Infinity)+.12},true,m);
+cctvPaintPeople(im,lastActorStates,{o,f,r,u,k,W,H},
+ (i,d)=>{let z=rays[i];return d<(z.g?z.gt:z.h?.t??Infinity)+.12});
+for(const [i,col] of toolPixels)im.data.set([...col,255],4*i);
+ctx.putImageData(im,0,0);$('stats').textContent='人物｜直接像素｜潜在反射像素\n'+[...Object.keys(colors),'G07 grip','G07 ring','G07 head','G07 end'].map(n=>n+' | '+(stats[n]||[0,0]).join(' | ')).join('\n');} $('clock').textContent=fmt(t);$('seek').value=t-start;}
+function fmt(t){t=Math.floor(t);return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')}
+
+
+return {build,renderAt(v,visible=true){t=v;if(visible){if(window.cctvVideoDraw&&window.cctvVideoDraw('C2',v))return;render();}},events,start,end,getTime:()=>t};})();function createReplayClock(start,end,windows){
+ const clips=windows.map(w=>({start:Math.max(start,w.start),end:Math.min(end,w.end)})).sort((a,b)=>a.start-b.start);
+ return {clips, clamp:v=>Math.max(start,Math.min(end,v)),
+ index:v=>clips.findIndex(c=>v>=c.start&&v<c.end),
+ next:v=>clips.findIndex(c=>c.start>v),
+ advance(v,dt,skip){
+  if(!skip){const to=Math.min(end,v+dt);return {time:to,done:to>=end,jump:null,segments:to>v?[[v,to]]:[]}}
+  let cur=v,remaining=Math.max(0,dt),jump=null,guard=0,segments=[];
+  while(guard++<clips.length*2+4){
+   let i=this.index(cur);
+   if(i<0){i=this.next(cur);if(i<0)return {time:cur,done:true,jump,segments};jump=jump||{from:cur,to:clips[i].start};cur=clips[i].start;}
+   const available=Math.max(0,clips[i].end-cur),take=Math.min(remaining,available);
+   if(take>0)segments.push([cur,cur+take]);
+   remaining-=take;cur+=take;
+   if(remaining<=0)return {time:cur,done:false,jump,segments};
+   if(i===clips.length-1)return {time:cur,done:true,jump,segments};
+   const next=clips[i+1];
+   if(next.start>cur){jump=jump||{from:cur,to:next.start};cur=next.start;}
+  }
+  return {time:cur,done:false,jump,segments};
+ }};
+}
+
+const $=id=>document.getElementById(id),start=C2.start,end=C2.end,events=C2.events;
+let t=start,playing=false,last=0,raf=0,lastPaint=0,scrubbing=false;
+function fmt(t){t=Math.floor(t);return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function render(){C1.renderAt(t,!$('C1-panel').hidden);C2.renderAt(t,!$('C2-panel').hidden);$('master').textContent=fmt(t);$('seek').value=t-start;$('play').textContent=playing?'暂停':'播放';$('sync').textContent='C1 '+C1.getTime().toFixed(3)+' / C2 '+C2.getTime().toFixed(3)+' / 差值 '+Math.abs(C1.getTime()-C2.getTime())+' 秒';}
+const replay=createReplayClock(start,end,events.map(e=>({start:e.sec-(e.time==="17:39"?6:["16:30","17:00","17:52","17:28","17:38"].includes(e.time)?12:2),end:e.sec+(e.time==="17:39"?8:["08:05","16:12","16:37","17:18","18:10"].includes(e.time)?12:4)})));
+let selectedClip=-1, clipOnly=false, jumpUntil=0;
+function clearJump(){jumpUntil=0;document.querySelectorAll('.jump-cover').forEach(el=>el.hidden=true)}
+function showJump(j,now){
+ jumpUntil=now+450;
+ const d=Math.round(j.to-j.from), msg='录像时间跳转\\n'+fmt(j.from)+' → '+fmt(j.to)+'\\n跳过 '+Math.floor(d/60)+'分'+d%60+'秒（可自由回查）';
+ document.querySelectorAll('.jump-cover').forEach(el=>{el.textContent=msg;el.hidden=false});
+}
+function stop(){playing=false;cancelAnimationFrame(raf);clearJump();$('play').textContent='播放'}
+function seek(v){t=replay.clamp(v);if(!replayReady)return;render();updateIndex()}
+function updateIndex(){let i=replay.index(t);if(i>=0&&!clipOnly)selectedClip=i;document.querySelectorAll('#clips button').forEach((b,j)=>b.classList.toggle('active',j===selectedClip));let c=replay.clips[selectedClip];$('localwrap').hidden=!c;if(c){$('local').max=c.end-c.start;$('local').value=Math.max(0,Math.min(c.end-c.start,t-c.start));$('localtitle').textContent='片段 '+(selectedClip+1)+' / '+replay.clips.length+' · '+fmt(c.start)+' — '+fmt(c.end)}}
+let hostVisible=true,replayReady=false;
+const required={C1:['08:05','16:12','16:30','16:37','17:00','17:18','17:52','18:10'],C2:['17:28','17:31','17:39','17:40']};
+const saved={C1:new Set(),C2:new Set()};
+const watched={C1:new Map(),C2:new Map()};
+const announced={C1:new Set(),C2:new Set()};
+function mergeInterval(list,a,b){
+ if(b<=a)return list;let ranges=[...list,[a,b]].sort((x,y)=>x[0]-y[0]),out=[];
+ for(const r of ranges){const last=out[out.length-1];if(last&&r[0]<=last[1]+.02)last[1]=Math.max(last[1],r[1]);else out.push([...r]);}return out;
+}
+function watchedSeconds(list){return list.reduce((n,r)=>n+Math.max(0,r[1]-r[0]),0)}
+function watchUI(){
+ $('coverageProgress').textContent=Object.keys(required).map(k=>k+' 已自动收藏 '+saved[k].size+'/'+required[k].length+'\n'+required[k].map(key=>{const i=events.findIndex(e=>e.time===key),c=replay.clips[i],ranges=watched[k].get(key)||[],pct=c?Math.min(100,Math.round(watchedSeconds(ranges)/(c.end-c.start)*100)):0;return (saved[k].has(key)?'✓ ': '· ')+key+' '+(saved[k].has(key)?'已收藏':pct+'%')}).join('  ')).join('\n\n');
+ $('watchStatus').textContent='播放时自动累计可见机位的观看进度；暂停、拖动和切换倍速均保留已观看部分。';
+}
+function addWatchedSegment(a,b,cams){
+ if(b<=a)return;
+ for(let i=0;i<replay.clips.length;i++){
+  const c=replay.clips[i],lo=Math.max(a,c.start),hi=Math.min(b,c.end);if(hi<=lo)continue;
+  const key=events[i].time;
+  for(const cam of cams){
+   if(!required[cam].includes(key)||saved[cam].has(key))continue;
+   const ranges=mergeInterval(watched[cam].get(key)||[],lo,hi);watched[cam].set(key,ranges);
+   const total=c.end-c.start;
+   if(watchedSeconds(ranges)>=total-.12&&!announced[cam].has(key)){
+    announced[cam].add(key);saved[cam].add(key);
+    const id=cam==='C1'?'E05':'E06',note=fmt(c.start)+' — '+fmt(c.end);
+    parent.postMessage({type:'T007_REPLAY_SAVE',id,note,key},'*');
+    $('saveStatus').textContent=cam+' '+key+' 片段已完整观察并自动收入证据案卷。';
+   }
+  }
+ }
+ watchUI();
+}
+function observeSegments(segments){
+ if(!hostVisible||document.hidden||!playing)return;
+ const cams=['C1','C2'].filter(k=>!$(k+'-panel').hidden);
+ for(const seg of segments||[])addWatchedSegment(seg[0],seg[1],cams);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(replayReady)render()}});
+
+$('frameAudit').onclick=()=>{stop();const mix=$('C2-mix'),old=mix.value, target=$('frameResults');target.replaceChildren();for(const [value,label] of [['0','直接画面'],['1','理想反射合成'],['.3','30%合成']]){mix.value=value;C2.renderAt(t,true);const panel=document.createElement('div'),caption=document.createElement('small'),img=document.createElement('img');caption.textContent=label+' '+fmt(t);img.src=$('C2-view').toDataURL();img.style.width='100%';panel.append(caption,img);target.append(panel)}mix.value=old;render()};
+function begin(){if(!replayReady||playing||!hostVisible||document.hidden)return;if(t>=end){selectedClip=-1;clipOnly=false;t=start;}playing=true;last=performance.now();lastPaint=0;clearJump();$('notice').textContent='正在播放。勾选自动跳过时，当前索引结束后将自动接续下一段。';$('play').textContent='暂停';raf=requestAnimationFrame(tick)}
+function playbackFailure(error){
+ stop();console.error('监控播放失败',error);
+ $('notice').textContent='监控播放中断：'+(error?.message||String(error))+'。请重新选择索引；若仍失败，请完整解压并刷新。';
+ $('playback-health').textContent='播放中断 · 未渲染时段不计入观察';
+}
+function tick(now){
+ if(!playing)return;
+ try{
+  if(!hostVisible||document.hidden){stop();return;}
+  if(jumpUntil){last=now;if(now<jumpUntil){raf=requestAnimationFrame(tick);return}clearJump();}
+  // Advance only on a successful painted frame, so a stalled render cannot silently earn evidence.
+  if(lastPaint&&now-lastPaint<50){raf=requestAnimationFrame(tick);return;}
+  const dt=Math.min(.25,Math.max(0,(now-last)/1000))*+$('speed').value;last=now;
+  const q=clipOnly&&!$('auto').checked?{time:Math.min(replay.clips[selectedClip].end,t+dt),done:t+dt>=replay.clips[selectedClip].end,segments:Math.min(replay.clips[selectedClip].end,t+dt)>t?[[t,Math.min(replay.clips[selectedClip].end,t+dt)]]:[]}:replay.advance(t,dt,$('auto').checked);
+  const before=t;t=q.time;
+  try{render();updateIndex();}catch(error){t=before;throw error;}
+  observeSegments(q.segments);lastPaint=now;
+  $('playback-health').textContent='同步帧 '+fmt(t)+' · '+(playing?'播放中':'已暂停');
+  if(q.jump){showJump(q.jump,now);$('notice').textContent='已跳过 '+fmt(q.jump.from)+' — '+fmt(q.jump.to)+'（未观看，可自由回查）';}
+  if(q.done){stop();$('notice').textContent=clipOnly?'片段播放结束，可回看或选择下一段。':'全部索引已播放结束，可自由回查完整时间轴。';clipOnly=false;$('playback-health').textContent='同步帧 '+fmt(t)+' · 片段结束';}
+  if(playing)raf=requestAnimationFrame(tick);
+ }catch(error){playbackFailure(error);}
+}
+function choose(i,play=true){if(!replayReady||i<0||i>=replay.clips.length)return;
+ stop();selectedClip=i;clipOnly=!$('auto').checked;scrubbing=false;
+ try{seek(replay.clips[i].start);if(play)begin();
+  if(typeof $('views').scrollIntoView==='function')$('views').scrollIntoView({block:'nearest',behavior:'instant'});
+  if(window.parent!==window)parent.postMessage({type:'T007_REPLAY_FOCUS'},'*');
+ }catch(error){playbackFailure(error);}
+}
+$('play').onclick=()=>{if(playing){stop();render();$('playback-health').textContent='同步帧 '+fmt(t)+' · 已暂停';$('notice').textContent='已暂停在 '+fmt(t)+'。再次点击播放可从这里继续。';return}if(scrubbing){scrubbing=false;seek(t);}if(t>=end){selectedClip=-1;clipOnly=false;seek(start)}begin()};
+$('seek').oninput=()=>{if(!scrubbing){stop();scrubbing=true;clipOnly=false;$('auto').checked=false;$('notice').textContent='手动定位：松开时间轴后，点击播放即可从该时刻继续。';}t=replay.clamp(start+ +$('seek').value);$('master').textContent=fmt(t);$('C1-clock').textContent=fmt(t);$('C2-clock').textContent=fmt(t);$('localwrap').hidden=true;};
+$('seek').onchange=()=>{scrubbing=false;seek(t);$('notice').textContent='已定位到 '+fmt(t)+'。点击“播放”继续；不会自动跳回录像开头。';};
+$('local').oninput=()=>{stop();clipOnly=!$('auto').checked;seek(replay.clips[selectedClip].start+ +$('local').value);$('notice').textContent='已定位到片段内 '+fmt(t)+'。点击播放即可继续观察。'};
+$('auto').onchange=()=>{clipOnly=false;$('notice').textContent=$('auto').checked?'自动跳过已开启':'完整时间轴模式：不自动跳过'};
+$('back').onclick=()=>{stop();clipOnly=false;seek(t-10)};$('forward').onclick=()=>{stop();clipOnly=false;seek(t+10)};
+$('prev').onclick=()=>choose(Math.max(0,selectedClip-1));$('next').onclick=()=>choose(Math.min(replay.clips.length-1,selectedClip+1));
+
+events.forEach((e,i)=>{let p=document.createElement('button');p.textContent=fmt(e.sec)+' · '+(replay.clips[i].end-replay.clips[i].start)+'秒';p.disabled=true;p.onclick=()=>choose(i);$('clips').append(p);let m=document.createElement('span');m.style.left=(e.sec-start)/(end-start)*100+'%';$('markers').append(m)});
+
+function mode(n){$('C1-panel').hidden=n===2;$('C2-panel').hidden=n===1;$('views').classList.toggle('single',n!==0);['modeBoth','mode1','mode2'].forEach((id,i)=>$(id).classList.toggle('active',i===n));if(replayReady)render();}
+$('mode1').onclick=()=>mode(1);$('mode2').onclick=()=>mode(2);$('modeBoth').onclick=()=>mode(0);
+$('C1-fov').onchange=()=>C1.build();$('C1-audit').onchange=render;$('C2-mix').onchange=render;
+window.B03Replay={pause:()=>{stop();if(replayReady)render()},seek,getTime:()=>t,getState:()=>({time:t,playing,ready:replayReady}),C1:{getTime:C1.getTime},C2:{getTime:C2.getTime},start,end};
+window.addEventListener('message',event=>{
+ if(window.parent===window||event.source!==window.parent)return;
+ const data=event.data;
+ if(!data||data.type!=='T007_REPLAY_VISIBILITY'||typeof data.visible!=='boolean')return;
+ hostVisible=data.visible;
+ if(!hostVisible){window.B03Replay.pause();}else if(replayReady&&!playing){$('notice').textContent='监控室已就绪。选择索引或点击播放。';}
+});
+$('notice').textContent='监控画面准备中…';
+const preloadControls=['play','seek','local','prev','next','back','forward','frameAudit','C1-fov','C1-audit','C2-mix','mode1','mode2','modeBoth'];
+preloadControls.forEach(id=>$(id).disabled=true);
+Promise.all([cctvLoadCache(),cctvActorsLoaded]).then(([,actors])=>{
+ if(actors.some(ok=>!ok))throw Error('人物素材不完整');
+ C1.build();C2.build();replayReady=true;seek(start);watchUI();
+ preloadControls.forEach(id=>$(id).disabled=false);
+ document.querySelectorAll('#clips button').forEach(b=>b.disabled=false);
+ $('notice').textContent='监控就绪。选择活动索引即可播放。';
+ $('playback-health').textContent='双路缓存与人物素材已就绪';
+}).catch(error=>{
+ replayReady=false;stop();console.error('监控初始化失败',error);
+ $('notice').textContent='监控素材初始化失败：'+(error?.message||String(error))+'。请确认完整解压全部文件后刷新。';
+ $('playback-health').textContent='未就绪 · 不会累计观察进度';
+});
+</script></html>

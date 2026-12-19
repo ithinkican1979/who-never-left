@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><style>
+body{margin:0;background:#142329;color:#e1ebea;font:16px system-ui}button{background:#29434b;color:white;border:1px solid #779398;border-radius:5px;padding:9px;margin:4px;cursor:pointer}button:focus-visible{outline:3px solid #e7ba73}#stage{position:relative;max-width:1000px;margin:auto}canvas{width:100%;display:block}#markers{position:absolute;inset:0;pointer-events:none}#markers button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;background:#29434be8;font-size:12px;margin:0;white-space:nowrap}dialog{background:#20343b;color:white;border:1px solid #829b9e;max-width:560px}dialog::backdrop{background:#0009}p{line-height:1.6}small{color:#e7ba73}
+#stage{border:1px solid #7c8278;border-radius:5px;overflow:hidden;box-shadow:0 12px 32px #0005}#markers button{border-color:#c6ae80;background:#1d343bea;box-shadow:0 2px 8px #0005}h2{color:#e9d8b9}dialog{background:#e8e2d3;color:#26383e}dialog button{color:white}button:hover{background:#426068}body{background:#171c1c;color:#e5e0d4;font-family:system-ui,sans-serif}h2{font-weight:500;letter-spacing:.12em;font-size:20px}button{background:#242c2b;border:1px solid #65675c;border-radius:2px;color:#e6dfce;padding:10px 14px}#stage{border:1px solid #777367;border-radius:2px}#markers button{background:#1c2524dc;border:1px solid #c4ac7b;border-radius:2px;letter-spacing:.08em;padding:7px 10px}#progress{font-size:13px;color:#bcb5a5}#nav,#look{display:flex;flex-wrap:wrap}
+/* F03 II: presentation-only investigation terminal skin. Geometry and collection logic untouched. */
+:root{--ink:#151517;--panel:#242124;--paper:#e9e1d6;--red:#963a40;--line:#695052}
+body{background:radial-gradient(ellipse at 85% 5%,#3d2228 0%,transparent 46%),var(--ink);color:var(--paper);padding:18px 22px 28px;min-height:100vh}
+body>h2{font-family:Georgia,"Songti SC",serif;font-size:clamp(22px,3vw,31px);letter-spacing:.18em;margin:12px 0 7px;border-left:4px solid var(--red);padding-left:15px;color:#f2e8de}
+body>small{display:block;margin:0 0 16px 20px;color:#d69b98;letter-spacing:.16em;font-size:11px}
+#nav,#look{gap:6px;margin:8px 0}#nav button,#look button{margin:0;background:#262327;border:1px solid #675256;color:#eee3d8;letter-spacing:.05em}
+#nav button:hover,#look button:hover{background:#693036;border-color:#b66d6c}
+#progress{border-top:1px solid #5d494b;padding-top:13px;color:#d5bbb6;font-family:ui-monospace,monospace;letter-spacing:.07em}
+#stage{max-width:1000px;border:1px solid #785356;border-radius:0;background:#101114;box-shadow:14px 14px 0 #100e11,0 22px 40px #0008;position:relative}
+#stage:before{content:'307 / FIELD OBSERVATION';position:absolute;top:0;left:0;z-index:2;pointer-events:none;padding:7px 12px;background:#181519dd;color:#e5c6c2;font:10px ui-monospace,monospace;letter-spacing:.17em}
+#stage:after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0px,transparent 3px,#190e1109 4px);z-index:1}
+#markers{z-index:3}#markers button{background:#211b20e9;border:1px solid #c87c78;color:#fff3e9;box-shadow:0 0 0 2px #1a1517b3,0 4px 12px #0009}
+#markers button:hover,#markers button:focus-visible{background:#8c3035;border-color:#f1c5bf}
+body>p:last-of-type{font-size:13px;color:#bcb0ab;border-left:2px solid #8c3035;padding-left:12px;margin-top:22px}
+dialog{background:#eae1d4;color:#2d2629;border:2px solid #913e42;border-radius:0;box-shadow:18px 18px 0 #100c10aa;padding:24px;max-width:min(560px,92vw)}
+dialog h2{color:#622b31;border-bottom:1px solid #b9a6a0;padding-bottom:12px}dialog p{white-space:pre-line;line-height:1.85}dialog button{background:#672d33;border:1px solid #672d33;color:#fff4eb}dialog button:hover{background:#8c3035}
+button:focus-visible{outline:2px solid #e8b4a8;outline-offset:3px}
+@media(max-width:650px){body{padding:12px}#stage{box-shadow:5px 5px 0 #100e11}#markers button{font-size:10px;padding:5px 6px;white-space:normal;max-width:105px}}
+
+#visual-archive{max-width:1000px;margin:30px auto 0;padding:18px 0 8px;border-top:1px solid #6b4247}
+#visual-archive h2{font:500 15px ui-monospace,monospace;letter-spacing:.16em;color:#d8b8b0;border-left:2px solid #963a40;padding-left:12px}
+#visual-archive .archive-note{font-size:12px;line-height:1.7;color:#b9aaa4;max-width:850px}
+#view-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#view-tabs button{margin:0;font-size:12px;background:#242124;border:1px solid #675256}
+#view-tabs button[aria-pressed="true"]{background:#713039;border-color:#c47a79;color:#fff1e8}
+#view-figure{margin:0;max-width:900px;background:#171416;border:1px solid #5d4144;padding:8px}
+#view-image{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+#view-caption{padding:9px 4px 3px;color:#d7bdb5;font:11px ui-monospace,monospace;letter-spacing:.08em}
+@media(max-width:650px){#visual-archive{margin-top:22px}#view-tabs button{flex:1 1 calc(50% - 6px)}}
+
+/* R8: photographic investigation is the primary field workspace; geometry remains the spatial verification instrument. */
+*{box-sizing:border-box}body{padding:24px 0 30px;min-height:0;background:#151518;font-family:"Microsoft YaHei",system-ui,sans-serif;color:#e9e7e3}body>h2{font:850 clamp(24px,3vw,38px) system-ui;letter-spacing:.03em;margin:0 0 6px;border-left:4px solid #a53540}body>small{margin-bottom:20px;color:#c6a7a8}#nav,#look{display:flex;flex-wrap:wrap;gap:5px}#nav button,#look button{padding:8px 10px;font-size:12px}#progress{margin:12px 0;font-size:12px}#stage{max-width:1000px;box-shadow:none;border:1px solid #51484d}#stage:before{content:'307 / 空间核验';background:#111114d9}#stage:after{display:none}#stage canvas{image-rendering:auto}#markers button{font-size:12px;white-space:nowrap}#visual-archive{max-width:none;margin:0;padding:0;border:0}#visual-archive h2{display:none}#visual-archive .archive-note{font-size:12px;color:#b7aeb0;margin:10px 0 12px}#view-tabs{margin:0 0 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#view-tabs button{padding:10px 6px;min-height:43px;background:#252429;border:1px solid #51484d;color:#e9e7e3;font-weight:650}#view-tabs button[aria-pressed=true]{background:#e4e1dc;color:#1a191c;border-color:#e4e1dc;box-shadow:inset 3px 0 #a53540}#view-figure{position:relative;margin:0 auto;max-width:min(1000px,calc(160vh - 380px));border:1px solid #51484d;background:#141417;padding:0;overflow:hidden}#view-image{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}#photo-stage{position:relative}#photo-markers{position:absolute;inset:0}#photo-markers button{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;padding:7px 10px;margin:0;white-space:nowrap;font-size:12px;background:#141417e8;color:#fff;border:1px solid #e0c9c6;box-shadow:0 3px 12px #0008}#photo-markers button:before{content:'+';display:grid;place-items:center;width:17px;height:17px;background:#9d3640;color:white;font:700 15px monospace;transform:rotate(45deg)}#photo-markers button:hover{background:#8f3039}#view-caption{padding:12px 14px;background:#1c1b20;color:#d2c2c3;font-size:12px}#geometry-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}#geometry-tools button{margin:0;background:#2a2529;border:1px solid #655259;padding:9px 12px;border-radius:0}#geometry-tools span{font-size:12px;color:#bfb5b7}#geometry-panel{margin:14px 0}#geometry-panel[hidden],#visual-archive[hidden]{display:none!important}#geometry-panel>p{font-size:12px;color:#bfb5b7}dialog{max-height:90vh;overflow:auto;background:#e8e5df;border:0;border-top:5px solid #a53540;color:#29262a;box-shadow:0 18px 70px #000a}dialog::backdrop{background:#08080bcc}dialog h2{color:#682d35}dialog button{border-radius:0} @media(max-width:700px){#view-tabs{grid-template-columns:repeat(3,1fr)}#photo-markers button{font-size:10px;padding:5px;gap:3px}#photo-markers button:before{width:12px;height:12px;font-size:11px}}
+</style><style>
+body{background:#101719 url('assets/ui-r17/charcoal.webp') center top/1920px 1080px repeat;padding:10px 0}.field-heading{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.field-heading h2{font-family:"Songti SC","SimSun",serif;margin:0;color:#e8dfcb}.field-heading small{color:#b9b4a5}.field-shell{position:relative}.field-shell #geometry-tools{margin:8px 0}.field-shell #view-figure{max-width:min(100%,1100px);border:0;box-shadow:0 10px 35px #0008}.field-shell #view-tabs{display:flex;justify-content:center;flex-wrap:wrap}.field-shell #view-tabs button{background:#11191bd9;border:0;border-bottom:1px solid #77786b;min-width:110px}.field-shell #view-tabs button[aria-pressed=true]{background:#ded0b4;color:#171b1a}.field-shell #photo-markers button{background:#11191bc9;border:0;border-bottom:1px solid #e5d3af;color:#fff4dd}.field-shell #photo-markers button:before{border:1px solid #e5d3af;border-radius:50%;transform:none;background:transparent}.field-shell #view-caption{background:#11191b;color:#e8dfcb}dialog{background:#ded0b4 url('assets/ui-r15/paper.webp') center/cover;color:#29231c}dialog h2{color:#78362c}
+</style><header class="field-heading"><h2>现场调查 · 307工作室</h2><small>03 / FIELD INVESTIGATION · 固定观察点</small><p id="progress"></p></header>
+<div class="field-shell"><div id="geometry-tools"><button id="geometry-toggle" type="button">空间核验 / 原始视线</button><span id="geometry-note">五处正式影像已接入调查；空间关系仍以核验模型为准。</span></div><section id="visual-archive" aria-label="现场调查影像">
+<div id="view-tabs" role="group" aria-label="选择现场视角"></div>
+<figure id="view-figure"><div id="photo-stage"><img id="view-image" src="assets/scene-views/05-personal-workbench-1280x800.webp" alt="个人工作台"><div id="photo-markers"></div></div><figcaption id="view-caption"></figcaption></figure>
+<p class="archive-note">点击影像中的调查标记阅读原始档案。涉及高柜遮挡、玻璃反射和通道的观察，请切换到原始空间核验画面，按实际视线完成记录。</p></section>
+
+<section id="geometry-panel" hidden><div id="nav"></div><div id="look"></div><div id="stage"><canvas id="cv" width="640" height="400"></canvas><div id="markers"></div></div><p>点击原始模型中的观察标记，核对遮挡、玻璃反射与通道。此画面沿用原坐标和观察条件。</p></section></div><dialog id="detail"><h2 id="heading"></h2><p id="body"></p><button id="save">确认观察 / 收藏</button><button id="close">返回现场</button><button id="openRecord" hidden>查看调查记录</button></dialog><script src="scene-data.js"></script><script>
+const $=id=>document.getElementById(id);
+const plus=(a,b)=>a.map((v,i)=>v+b[i]),minus=(a,b)=>a.map((v,i)=>v-b[i]),scale=(a,k)=>a.map(v=>v*k),unit=a=>scale(a,1/Math.hypot(...a)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function geometry(){const out=[];function B(n,x,y,z,w,d,h,col){out.push({n,lo:[x,y,z],hi:[x+w,y+d,z+h],col})}
+const colors=[[151,112,76],[169,132,92],[145,113,82],[108,99,85],[67,77,76]];
+items.slice(0,5).forEach((v,i)=>{if(true)B(v[0],v[1],v[2],0,v[3],v[4],v[5],colors[i])});
+B('base',4,7.65,0,4,.35,.5,[69,132,145]);B('backboard',4,7.98,.5,4,.02,1.7,[139,128,147]);
+// Cabinet envelope and front glass plane remain at the accepted coordinates.
+const frame=[38,79,88];
+for(const x of [4,5.32,6.65,7.96])B('glass-frame',x,7.65,.5,.055,.33,1.7,frame);
+for(const z of [.5,1.06,1.62,2.16])B('glass-shelf',4,7.65,z,4,.33,.055,frame);
+// Model table miniature, decorative only; original furniture and CCTV geometry unchanged.
+B('model-base',3.65,.68,.85,1.65,.62,.045,[212,194,157]);
+B('model-house',3.85,.83,.895,.42,.32,.29,[219,211,187]);
+B('model-roof',3.82,.80,1.185,.48,.38,.045,[124,86,68]);
+B('model-house',4.55,.88,.895,.52,.28,.42,[185,174,151]);
+B('model-roof',4.52,.85,1.315,.58,.34,.045,[124,86,68]);
+B('model-path',4.28,.70,.895,.22,.54,.012,[153,145,128]);
+for(let i=0;i<4;i++){B('model-window',3.88+i*.09,.824,.97,.045,.009,.10,[66,83,82]);B('model-window',4.58+i*.11,.874,1.02,.055,.009,.13,[66,83,82]);}
+for(let i=0;i<3;i++)B('model-step',4.28,.72+i*.05,.895,.22,.045,.015+i*.012,[192,180,155]);
+B('model-plinth',3.60,.63,.85,1.75,.70,.035,[65,64,56]);
+for(let y of [2.52,3.5,4.47])B('cabinet-seam',5.001,y,.08,.018,.025,2.23,[43,57,62]);
+for(let y of [3.36,3.61])B('cabinet-handle',5.02,y,1.08,.065,.035,.23,[174,158,126]);
+B('floor',0,-1.5,-.1,10,9.5,.1,[183,178,161]);
+const w=[195,199,201];B('wall',0,0,0,.08,8,3.3,w);B('wall',9.92,0,0,.08,8,3.3,w);B('wall',0,7.92,0,4,.08,3.3,w);B('wall',8,7.92,0,2,.08,3.3,w);B('wall',4,7.92,2.2,4,.08,1.1,w);B('wall',4,7.92,0,4,.08,.5,w);B('wall',0,0,0,1,.08,3.3,w);B('wall',2.2,0,0,7.8,.08,3.3,w);B('lintel',1,0,2.2,1.2,.08,1.1,w);B('ceiling',0,0,3.3,10,8,.1,w);
+return out}
+function nearest(o,d,bs){let best=null;for(const b of bs){let l=-Infinity,h=Infinity,axis=0;for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-9){if(o[i]<b.lo[i]||o[i]>b.hi[i]){l=Infinity;break}continue}let a=(b.lo[i]-o[i])/d[i],z=(b.hi[i]-o[i])/d[i];if(a>z)[a,z]=[z,a];if(a>l){l=a;axis=i}h=Math.min(h,z);if(l>h)break}if(l>h||h<.00001)continue;let t=l>.00001?l:h;if(!best||t<best.t)best={t,b,axis}}return best}
+function shade(h){return h?h.b.col.map(v=>v*[.78,.89,1][h.axis]):[207,216,222]}
+function material(h,q,col){
+ const n=h.b.n, a=h.axis, b=h.b, x=q[0],y=q[1],z=q[2];
+ const noise=Math.sin(x*173+y*91+z*57)*Math.sin(x*83-y*137+z*119);
+ let m=.76+.24*Math.exp(-((x-3)**2+(y-5)**2)/24), add=noise*2;
+ if(n.includes('台')||n.includes('桌')){
+  let grain=Math.sin((a===0?y:x)*68+2*Math.sin(z*13+y*3))+ .45*Math.sin(y*151+x*19);
+  add+=grain*5;
+  if(a!==2){let top=b.hi[2]-z; if(top>.075){m*=.77; if(Math.min(Math.abs(x-b.lo[0]),Math.abs(x-b.hi[0]),Math.abs(y-b.lo[1]),Math.abs(y-b.hi[1]))<.035)add-=5;}else add+=12;}
+ }
+ if(n==='高大储物柜'||n==='材料区'){
+  let v=a===0?y:x, origin=a===0?b.lo[1]:b.lo[0], span=a===0?b.hi[1]-b.lo[1]:b.hi[0]-b.lo[0];
+  let u=(v-origin)/span, edge=Math.min(u% .5,.5-u% .5);
+  if(a!==2){if(edge<.009||Math.abs(z-.12)<.013||Math.abs(z-(b.hi[2]-.09))<.012)m*=.52;else add+=5*Math.sin(u*6.28);}
+ }
+ if(n==='wall'){add+=3*Math.sin(z*2);if(z<.12)m*=.65;}
+ if(n==='floor'){let seam=Math.min(x-Math.floor(x),y-Math.floor(y)); if(seam<.018)m*=.72;add+=3*Math.sin(Math.floor(x)*9+Math.floor(y)*7);}
+ if(n==='ceiling')m*=.83;
+ return col.map((v,i)=>Math.max(0,Math.min(255,v*m+add+[5,2,-2][i])));
+}
+
+let detailView=false;let point='P1', target=cams[2].slice(4), seen=new Set(), collected=new Set(), active=null;
+const cv=$('cv'),g=cv.getContext('2d'),bs=geometry(),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const looks={P1:[['工作台',cams[2].slice(4)]],P2:[['制作台',[8.3,6.1,.9]],['高柜',[5,3.5,1.4]],['玻璃柜',[6,7.65,1.4]],['通道',[6.4,2.0,.05]],['作品区',[4.55,1,.85]]]};
+function btn(parent,label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;$(parent).append(b)}
+function select(p){point=p;detailView=false;target=looks[p][0][1];$('look').replaceChildren();looks[p].forEach(([label,t])=>btn('look',label,()=>{detailView=label==='作品区';target=t;draw()}));draw()}
+function draw(){let o=detailView?[6.1,1.95,1.65]:cams[point==='P1'?2:3].slice(1,4),f=unit(minus(target,o)),r=unit(cross(f,[0,0,1])),u=cross(r,f),k=Math.tan(70*Math.PI/360),im=g.createImageData(cv.width,cv.height);
+for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){let d=unit(plus(f,plus(scale(r,(2*(x+.5)/cv.width-1)*k),scale(u,(1-2*(y+.5)/cv.height)*k*cv.height/cv.width)))),h=nearest(o,d,bs),col=shade(h);if(h&&h.b.n==='floor'){let q=plus(o,scale(d,h.t));if(Math.min(q[0]%1,q[1]%1)<.025)col=col.map(v=>v*.85)}let tGlass=(7.65-o[1])/d[1],qGlass=plus(o,scale(d,tGlass));
+if(d[1]>0&&tGlass>0&&(!h||tGlass<h.t-0.00001)&&qGlass[0]>=4&&qGlass[0]<=8&&qGlass[2]>=.5&&qGlass[2]<=2.2){
+let rd=[d[0],-d[1],d[2]],rh=nearest(plus(qGlass,scale(rd,.0001)),rd,bs);
+let glass=[73,151,166];
+// Stronger readable glass tint: preserve the background while making the pane legible in the greybox.
+let base=col.map((v,i)=>.38*v+.62*glass[i]);col=base.map((v,i)=>.86*v+.14*shade(rh)[i]);
+// Two soft specular bands make the front pane read as glass, not as a wall.
+let band=Math.abs((qGlass[0]-4)-.22*(qGlass[2]-.5)-1.15);
+if(band<.045)col=col.map(v=>Math.min(230,v+34*(1-band/.045)));
+let edge=Math.min(qGlass[0]-4,8-qGlass[0],qGlass[2]-.5,2.2-qGlass[2]);
+if(edge<.035)col=col.map(v=>Math.max(0,v-18));
+}
+if(h){let q=plus(o,scale(d,h.t)),n=h.b.n;col=material(h,q,col);}let i=4*(y*cv.width+x);im.data.set([...col,255],i)}g.putImageData(im,0,0);
+$('markers').replaceChildren();for(const a of spots.filter(a=>a[1]===point&&(!detailView||a[0]==='N02'))){let d=minus(a[3],o),depth=dot(d,f);if(depth<=0)continue;let x=50+50*dot(d,r)/(depth*k),y=50-50*dot(d,u)/(depth*k*cv.height/cv.width);if(x<7||x>93||y<6||y>94)continue;let h=nearest(o,unit(d),bs);if(h&&h.t<Math.hypot(...d)-.08&&!(detailView&&a[0]==='N02'))continue;let b=document.createElement('button');b.style.left=x+'%';b.style.top=y+'%';b.textContent=a[0].startsWith('O')?a[4]:({'E01':'原始贡献','E02':'正式贡献','E03':'说明草稿','N01':'合照','E07':'工具勘验','E09-A':'纽扣记录','E09-B':'纤维记录','N02':'归途'}[a[0]]||a[4]);b.onclick=()=>open(a);$('markers').append(b)}
+$('progress').textContent=point+' · 空间调查 '+seen.size+'/3 · 已收藏 '+collected.size+' 项证据';
+}
+function open(a){$('openRecord').hidden=true;active=a;parent.postMessage({type:'T007_SCENE_DISCOVER',id:a[0]},'*');$('heading').textContent=a[4];$('body').textContent=a[5];document.getElementById('g07-preview')?.remove();document.getElementById('narrative-preview')?.remove();document.getElementById('narrative-caption')?.remove();if(a[0]==='E07'){const im=document.createElement('img');im.id='g07-preview';im.src='g07.svg';im.alt='G07外观示意，非比例照片';im.style.cssText='display:block;width:min(100%,420px);margin:12px 0';$('body').after(im);}if(a[0]==='N01'||a[0]==='N02'){const im=document.createElement('img');im.id='narrative-preview';im.src=a[0]==='N01'?'assets/characters/group-photo-1200x900.webp':'assets/scene-views/04-guitu-detail-1280x800.webp';im.alt=a[0]==='N01'?'四年前四位学生在307工作室的合照':'许知夏毕业作品《归途》的建筑模型近景';im.style.cssText='display:block;width:100%;max-width:500px;height:auto;margin:14px auto 6px;border:5px solid #d8d0c1;box-shadow:0 5px 18px #0005';const cap=document.createElement('small');cap.id='narrative-caption';cap.style.cssText='display:block;color:#76585a;text-align:right;letter-spacing:.08em;margin-bottom:12px';cap.textContent=a[0]==='N01'?'档案影像 / 四年前 · 307工作室':'作品影像 / 《归途》模型';$('body').after(im);im.after(cap);}$('save').hidden=a[0].startsWith('N');$('detail').showModal()}
+$('close').onclick=()=>$('detail').close();$('save').onclick=()=>{let id=active[0],had=collected.has('E12');if(id.startsWith('O')){seen.add(id);if(seen.size===3)collected.add('E12')}else collected.add(id);parent.postMessage({type:'T007_SCENE_COLLECTION',ids:[...collected]},'*');$('detail').close();if(geometryMode)draw();else $('progress').textContent='空间调查 '+seen.size+'/3 · 已收藏 '+collected.size+' 项现场证据';if(!had&&collected.has('E12')){document.getElementById('g07-preview')?.remove();$('heading').textContent='新调查记录：工作室监控盲区调查';$('body').textContent='人从室内画面消失，不代表已经离开。请结合玻璃反射和走廊出入录像判断。调查记录已收入案卷。';$('save').hidden=true;$('openRecord').hidden=false;$('detail').showModal()}};
+$('openRecord').onclick=()=>{$('detail').close();parent.postMessage({type:'T007_OPEN_E12'},'*')};
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='T007_COLLECTION_SYNC'||!Array.isArray(e.data.ids))return;for(const id of e.data.ids)if(spots.some(a=>a[0]===id)||id==='E12')collected.add(id);$('progress').textContent=point+' · 空间调查 '+seen.size+'/3 · 已收藏 '+collected.size+' 项现场证据'});
+
+// The formal photographs are interactive material views, not a substitute for spatial verification.
+const sceneViews=[
+ ['高柜','01-high-cabinet-1280x800.webp','01 / 高柜 · 遮挡核验', [['O1',47,51]]],
+ ['玻璃柜','02-glass-display-cabinet-1280x800.webp','02 / 玻璃柜 · 反射核验', [['O2',66,46]]],
+ ['公共制作台','03-public-worktable-1280x800.webp','03 / 公共制作台 · 现场物品', [['E07',52,53],['E09-A',35,62],['E09-B',72,63]]],
+ ['《归途》','04-guitu-detail-1280x800.webp','04 / 《归途》 · 作品近观', [['N02',52,58]]],
+ ['个人工作台','05-personal-workbench-1280x800.webp','05 / 个人工作台 · 桌面档案', [['E01',25,76],['E02',51,68],['E03',75,77],['N01',32,49]]]
+];
+const tabs=$('view-tabs'),viewImage=$('view-image'),viewCaption=$('view-caption');let artIndex=4,geometryMode=false;
+function showGeometry(label){geometryMode=true;$('visual-archive').hidden=true;$('geometry-panel').hidden=false;$('geometry-toggle').textContent='返回正式调查影像';$('geometry-note').textContent='原始视线核验：高柜、玻璃柜、通道均须实际观察。';if(label){select('P2');const b=[...$('look').querySelectorAll('button')].find(b=>b.textContent===label);if(b)b.click()}else draw()}
+function showArt(i){artIndex=i;geometryMode=false;$('visual-archive').hidden=false;$('geometry-panel').hidden=true;$('geometry-toggle').textContent='空间核验 / 原始视线';$('geometry-note').textContent='五处正式影像已接入调查；空间关系仍以核验模型为准。';const v=sceneViews[i];viewImage.src='assets/scene-views/'+v[1];viewImage.alt=v[0]+'正式调查影像';viewCaption.textContent=v[2];tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));$('photo-markers').replaceChildren();for(const [id,x,y] of v[3]){const a=spots.find(s=>s[0]===id),b=document.createElement('button');b.type='button';b.style.left=x+'%';b.style.top=y+'%';b.textContent=({'E01':'原始贡献','E02':'正式贡献','E03':'说明草稿','N01':'合照档案','E07':'工具勘验','E09-A':'纽扣记录','E09-B':'纤维记录','N02':'查看归途','O1':'核验遮挡','O2':'核验反射'})[id];b.onclick=()=>id==='O1'?showGeometry('高柜'):id==='O2'?showGeometry('玻璃柜'):open(a);$('photo-markers').append(b)}}
+sceneViews.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.textContent=v[0];b.onclick=()=>showArt(i);tabs.append(b)});
+$('geometry-toggle').onclick=()=>geometryMode?showArt(artIndex):showGeometry('通道');
+btn('nav','P1 个人工作台',()=>select('P1'));btn('nav','P2 公共制作区',()=>select('P2'));select('P1');showArt(4);
+</script></html>
