@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<rect width="900" height="1200" fill="#f2eddf"/>
+<rect x="28" y="28" width="844" height="1144" fill="none" stroke="#c9c0ae" stroke-width="1.5"/>
+<path d="M58 28 V1172" stroke="#c9a9a0" stroke-width="1.4" opacity=".65"/>
+<rect x="0" y="0" width="900" height="18" fill="#8b3435"/>
+<text x="82" y="65" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="16" letter-spacing="4" fill="#77766e">CASE MATERIALS</text>
+<text x="818" y="65" text-anchor="end" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="17" fill="#8b3435">E02</text>
+<text x="82" y="150" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="34" font-weight="600" fill="#293b3b">正式竞赛贡献说明</text>
+<path d="M82 195 H818" stroke="#b9b09e" stroke-width="1.5"/>
+<text x="82" y="235" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">《旧城新生》参赛作品成员贡献说明</text><text x="82" y="277" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">正式提交版</text><text x="82" y="340" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">周予安｜总体方案构思、主要设计、项目统筹</text><text x="82" y="382" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">许知夏｜前期调研、设计协助</text><text x="82" y="424" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">陈序｜图纸整理、技术辅助</text><text x="82" y="466" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">林晚宁｜视觉呈现、展板设计</text><text x="82" y="529" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">主要设计者：周予安</text><text x="82" y="571" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">材料提交人：周予安</text><text x="82" y="634" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="25" fill="#293b3b">《旧城新生》参赛作品申报材料</text>
+<path d="M82 1115 H818" stroke="#b9b09e" stroke-width="1.2"/>
+<text x="82" y="1148" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="14" fill="#77766e">《谁未离场》｜纸质证据版式候选</text>
+<text x="818" y="1148" text-anchor="end" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="14" fill="#77766e"> E02 </text>
+</svg>
