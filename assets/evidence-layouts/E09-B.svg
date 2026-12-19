@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+<rect width="900" height="1200" fill="#eee8d9"/>
+<rect x="28" y="28" width="844" height="1144" fill="none" stroke="#c9c0ae" stroke-width="1.5"/>
+<path d="M58 28 V1172" stroke="#c9a9a0" stroke-width="1.4" opacity=".65"/>
+<path d="M70 88 H830" stroke="#8b3435" stroke-width="3"/>
+<text x="82" y="65" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="16" letter-spacing="4" fill="#77766e">CASE MATERIALS</text>
+<text x="818" y="65" text-anchor="end" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="17" fill="#8b3435">E09-B</text>
+<text x="82" y="150" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="34" font-weight="600" fill="#293b3b">现场纤维</text>
+<path d="M82 195 H818" stroke="#b9b09e" stroke-width="1.5"/>
+<text x="82" y="235" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="27" fill="#293b3b">现场提取物｜纤维</text><text x="82" y="307" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="27" fill="#293b3b">检验项目：纤维类别比对。</text><text x="82" y="355" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="27" fill="#293b3b">检验意见：现有样本不足以确定具体衣物来源及纤维遗留时间。</text>
+<path d="M82 1115 H818" stroke="#b9b09e" stroke-width="1.2"/>
+<text x="82" y="1148" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="14" fill="#77766e">《谁未离场》｜纸质证据版式候选</text>
+<text x="818" y="1148" text-anchor="end" font-family="Noto Sans CJK SC, Noto Serif CJK SC, sans-serif" font-size="14" fill="#77766e"> E09-B </text>
+</svg>
