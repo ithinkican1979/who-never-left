@@ -1,0 +1,166 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>谁未离场</title><link rel="stylesheet" href="game-ui.css"><main>
+<section id="intro" aria-label="游戏主菜单">
+ <div class="cover-art" aria-hidden="true"><div class="cover-room"></div><div class="cover-shard shard-one"></div><div class="cover-shard shard-two"></div><div class="cover-shard shard-three"></div><div class="cover-shard shard-four"></div><div class="cover-slash"></div><svg class="fractures" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#e9e5df" stroke-width="1.1" opacity=".5"><path d="M1110 410 1440 60M1110 410 1290 0M1110 410 1440 510M1110 410 1380 900M1110 410 840 900M1110 410 600 0M1110 410 760 335 610 370 330 260M1110 410 1010 660 940 710 1000 900M1110 410 1250 330 1320 210"/><path d="M760 335 830 0M1010 660 1440 760M1250 330 1440 290M840 900 900 790 740 710" opacity=".45"/></g><g fill="#eee" opacity=".15"><path d="M1230 108 1264 175 1200 156Z"/><path d="M790 670 844 731 760 714Z"/><path d="M1370 544 1440 610 1395 650Z"/></g></svg></div>
+ <div class="cover-top"><span><i></i> 临川大学 / 307</span><span>CASE FILE 01 &nbsp; · &nbsp; 06.12</span></div>
+ <div class="cover-copy"><div class="cover-kicker">双视角悬疑推理 &nbsp; / &nbsp; CASE 01</div><h1>谁未<span>离场</span><em>WHO NEVER LEFT</em></h1><h2>未完成的告别</h2><p class="tagline">离开画面，不等于离开现场。</p><p class="synopsis">6月12日，临川大学307毕业设计工作室发生异常事件。三份陈述，两路监控，一个被忽略的角落。请从记录中还原真相。</p><div class="menu-stack"><button id="start"><span>开始调查</span><span aria-hidden="true">→</span></button><button id="resume" disabled>继续调查</button><button id="settingsOpen">设置选项</button></div><small>单人调查 · 桌面浏览器 · 约 10–15 分钟</small></div>
+ <div class="cover-caption"><span>FIG. 01 / 307 工作室</span><strong>未完成的告别</strong><span>虚构案件 · 互动推理作品</span></div>
+ <footer class="cover-footer"><span>调查档案 / 01</span><span>观察 · 核对 · 推理</span></footer>
+</section>
+<section id="game" hidden><nav class="game-nav" aria-label="调查模块"><div class="nav-brand"><span>CASE / 01</span><strong>谁未离场</strong><small>未完成的告别</small></div><div class="nav-items"><button data-view="archive"><span>01</span>证据案卷<small>FILES</small></button><button data-view="monitor"><span>02</span>监控室<small>REPLAY</small></button><button data-view="scene"><span>03</span>现场调查<small>FIELD</small></button><button data-view="closing"><span>04</span>结案推理<small>VERDICT</small></button></div><div class="nav-foot"><button id="menuReturn">返回主菜单</button><span class="nav-status">● 调查进行中</span><small>临川大学 · 307工作室</small></div></nav><div class="workspace"><div class="workspace-top"><span>调查档案 / 06.12</span><span id="workspace-progress">核心证据 0/6</span></div>
+<div id="monitor"><iframe id="replay" title="监控回放" src="replay.html"></iframe></div>
+<div id="scene" hidden><iframe id="field" title="第一人称现场调查" src="scene.html"></iframe></div>
+<div id="archive" hidden><div class="page-title"><span>01 / CASE FILES</span><h2>证据案卷</h2><p>查阅人物陈述与现场材料，建立自己的证据链。</p></div><div class="archive-status"><p id="count"></p><p id="coreProgress"></p></div><div class="archive-tabs"><button data-tab="files">证据资料</button><button data-tab="people">人物关系</button><button id="interviewTab">人物笔录</button></div><section id="people-files"><h3>人物档案 / 307</h3><div class="people-grid"><figure><img loading="lazy" src="assets/characters/xu-zhixia.webp" alt="许知夏独立档案肖像"><figcaption>许知夏<small>案件相关人</small></figcaption></figure><figure><img loading="lazy" src="assets/characters/lin-wanning.webp" alt="林晚宁独立档案肖像"><figcaption>林晚宁<small>询问对象 / S01</small></figcaption></figure><figure><img loading="lazy" src="assets/characters/chen-xu.webp" alt="陈序独立档案肖像"><figcaption>陈序<small>询问对象 / S02</small></figcaption></figure><figure><img loading="lazy" src="assets/characters/zhou-yuan.webp" alt="周予安独立档案肖像"><figcaption>周予安<small>询问对象 / S03</small></figcaption></figure></div></section><div class="archive-layout"><div class="archive-list"><aside id="briefing"><small>调查起点 / 01</small><h3>先了解三人的说法</h3><p id="briefProgress"></p><div id="briefCards"></div><button data-view="monitor">进入监控调查 →</button></aside><div class="list-heading"><h3>调查材料</h3><button id="compare">并列比对贡献说明</button></div><div id="cards"></div></div><div class="archive-reader"><article id="reading" hidden></article><div class="reader-placeholder"><span>CASE / 307</span><h3>打开一份记录</h3><p>从左侧选择已发现的材料，阅读后收藏。单项证据不能独立证明结论。</p></div></div></div></div>
+<section id="closing" hidden><div class="deduction-board"><div class="board-center">关键问题<br>离开画面，是否等于离开现场？</div><div id="boardNodes"></div></div><h2>结案推理</h2><p>完成六项核心证据的调查与收藏，并阅读三份询问笔录后，才能提交判断。选择证据并说明它们之间的关系；只猜中答案不能结案。</p>
+<div class="notice" id="closingGate">核心证据尚未齐备。</div>
+<div id="decision1"><h3>判断一｜人员行踪核验</h3><p>哪名嫌疑人关于谈话后离场的陈述与实际行踪不符？请结合询问笔录、录像及现场调查判断。</p><select id="answer1"><option value="">请选择</option><option value="lin">林晚宁</option><option value="chen">陈序</option><option value="zhou">周予安</option></select><p>该人员从室内监控直接视野消失的时间</p><select id="time1"><option value="">请选择</option><option>16:30</option><option>17:00</option><option>17:28</option><option>17:40</option><option>17:52</option></select><p>引用证据</p><p id="refHelp1" role="status"></p><button type="button" data-view="archive">前往证据案卷收藏</button><div id="refs1"></div><p><strong>证据关系｜这些材料应该怎样一起看？</strong></p><p class="choice-help">请选择最完整的核对方法。重点是区分“从镜头里看不见”与“真的走出工作室”。</p><select id="relation1"><option value="">请选择一种判断方式</option><option value="wrong">只要他从室内摄像头画面里消失，就说明他已经离开工作室。</option><option value="correct">把他的笔录、走廊出入录像、室内直接画面和反射画面、现场遮挡情况放在一起核对。</option><option value="wrong2">只看最初工作室有没有人，就判断之后谁进出过。</option></select><p class="choice-help">提示：摄像头可能有看不到的区域；画面消失不等于人已经出门。</p><button id="submit1">提交判断</button><button id="hint1">提示</button><p id="feedback1" role="status"></p></div>
+<hr><div id="decision2"><h3>判断二｜案件责任认定</h3><p>谁应当对致命事件负责？</p><select id="answer2"><option value="">请选择</option><option value="lin">林晚宁</option><option value="chen">陈序</option><option value="xu">许知夏</option><option value="zhou">周予安</option><option value="unknown">证据不足</option></select><p>引用证据</p><p id="refHelp2" role="status"></p><button type="button" data-view="archive">前往证据案卷收藏</button><div id="refs2"></div><p><strong>证据关系｜哪些材料能互相证明？</strong></p><p class="choice-help">请选择能把录像行为、工具检验和法医结果连起来的判断。单独在场、有动机或留下痕迹，都不足以直接认定责任。</p><select id="relation2"><option value="">请选择一种判断方式</option><option value="presence">他在现场，或者有作案动机，所以就是责任人。</option><option value="correct">录像中看到的主动行为、工具检验结果和法医伤情能够互相对应。</option><option value="time">出现异常行为的时刻，就一定是准确的死亡时间。</option><option value="trace">只要发现与某人衣物有关的痕迹，就能认定他实施了致命行为。</option></select><p class="choice-help">提示：要找的是能够相互印证的证据链，而不是单独一条可疑线索。</p><button id="submit2">提交判断</button><button id="hint2">提示</button><p id="feedback2" role="status"></p></div>
+<div id="ending" hidden><figure class="ending-hero"><img src="assets/endings/graduation-exhibition-1920x1200.webp" alt="临川大学毕业展厅，《归途》建筑模型在暖色灯光下展出"><figcaption>6月16日 · 毕业展</figcaption></figure><h2>案件已结案｜未完成的告别</h2><h3>案件真相</h3><p>周予安擅自修改竞赛贡献说明。许知夏决定向指导教师说明情况，两人发生冲突，周予安实施致命暴力。</p><h3>证据链</h3><p>启用核验确认初始空室；走廊完整录像与室内直接及反射视野、现场遮挡相互核对，与周予安声称谈完直接离开的陈述相互核对，证明他17:28并未离场，17:52才经过工作室门。17:31许知夏仍正常活动；17:39的主动行为与工具勘验、法医鉴定相互印证，17:40后未恢复正常活动。17:39不是精确死亡时间。动机与衣物关联仅为辅助线索。</p><hr><h3>6月16日 · 毕业展</h3><p>毕业展如期举行。<br>《归途》被摆在展厅的一角。<br>作品介绍旁，是一张四年前的合照。<br>没有人再提起那张新的照片。</p><div class="ending-memory"><img src="assets/characters/group-photo-1200x900.webp" alt="四年前，四位学生在307工作室的合照"><div><small>旧照片 · 四年前</small><p>四年后，还是这里，再拍一张。<br>毕业的时候，谁都不能缺席。</p></div></div><button id="restart">重新开始</button></div>
+</section></div></section></main><dialog id="settingsDialog" class="cinema-dialog"><h2>设置</h2><label>界面字号 <input id="fontScale" type="range" min="90" max="120" value="100"></label><label>减少界面动效 <input id="reduceMotion" type="checkbox"></label><label>高对比度文字 <input id="contrastMode" type="checkbox"></label><button id="settingsClose">返回</button></dialog><dialog id="failureDialog" class="cinema-dialog failure"><h2>调查未通过</h2><p id="failureText"></p><button id="retryDecision">返回推理</button></dialog><script src="evidence-data.js"></script><script>
+const $=id=>document.getElementById(id);
+const state={view:'monitor',collected:new Set(), notes:{}, clips:{E05:new Set(),E06:new Set()}, discovered:new Set(['E04','E08','E10','E11','S01','S02','S03'])};
+function syncReplayVisibility(){ $('replay').contentWindow.postMessage({type:'T007_REPLAY_VISIBILITY',visible:state.view==='monitor'&&!$('game').hidden},'*'); }
+$('replay').addEventListener('load',syncReplayVisibility);
+function show(view){const changed=state.view!==view;if(state.view==='monitor'&&view!=='monitor'){try{const api=$('replay').contentWindow.B03Replay;if(api)api.pause()}catch(e){/* file:// may isolate frames */}}state.view=view;syncReplayVisibility();for(const id of ['monitor','scene','archive','closing'])$(id).hidden=id!==view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));refresh();if(changed)window.scrollTo(0,0);}
+function refresh(){
+ for(const i of [1,2]){const box=$('refs'+i);for(const input of box.querySelectorAll('input')){input.disabled=!state.collected.has(input.value);if(input.disabled)input.checked=false;const label=input.parentElement;label.classList.toggle('locked',input.disabled);label.querySelector('.refstatus').textContent=input.disabled?'尚未收藏 · '+evidence[input.value].source:'已收藏 · 可勾选';} $('refHelp'+i).textContent='勾选本题真正用到的证据即可，不需要全选。'+(state.collected.size?' 已收藏 '+state.collected.size+' 项；未收藏的证据会显示为锁定。':' 目前尚未收藏证据。请先到证据案卷阅读并收藏；监控证据需要在监控室完整观看指定片段。');}
+
+ $('field').contentWindow.postMessage({type:'T007_COLLECTION_SYNC',ids:[...state.collected]},'*');
+ $('count').textContent='已收藏 '+state.collected.size+' / '+Object.keys(evidence).length+' 项';
+ $('coreProgress').textContent='核心证据 '+['E05','E06','E07','E08','E11','E12'].filter(k=>state.collected.has(k)).length+'/6 · 走廊 '+state.clips.E05.size+'/8 · 室内 '+state.clips.E06.size+'/4';
+ $('workspace-progress').textContent=$('coreProgress').textContent;
+ $('closingGate').textContent=['E05','E06','E07','E08','E11','E12'].every(k=>state.collected.has(k))?(['S01','S02','S03'].every(k=>state.collected.has(k))?'六项核心证据及三份笔录已收藏，可以进行推理。':'六项核心证据已收藏，请继续阅读并收藏三份询问笔录。'):'核心证据尚未齐备：'+['E05','E06','E07','E08','E11','E12'].filter(k=>!state.collected.has(k)).map(k=>evidence[k].name).join('、');
+ $('briefProgress').textContent='笔录已收藏 '+['S01','S02','S03'].filter(k=>state.collected.has(k)).length+'/3 · 建议先阅读，再核对录像。';
+ $('briefCards').replaceChildren();for(const id of ['S01','S02','S03']){const b=document.createElement('button');b.textContent=evidence[id].name+(state.collected.has(id)?' · 已收藏':'');b.onclick=()=>read(id);$('briefCards').append(b);}
+ $('cards').replaceChildren();
+ for(const [id,r] of Object.entries(evidence)){
+  const available=state.discovered.has(id)||state.collected.has(id);
+  const b=document.createElement('button');
+  b.textContent=available?r.name+' · '+(state.collected.has(id)?'已收藏':'待阅读'):'未发现 · '+r.source;
+  b.dataset.code=id;b.classList.toggle('is-collected',state.collected.has(id));b.disabled=!available;b.onclick=()=>read(id);$('cards').append(b);
+ }
+ $('compare').disabled=!['E01','E02'].every(id=>state.discovered.has(id)||state.collected.has(id));
+}
+function read(id){
+ const r=evidence[id], p=$('reading');p.hidden=false;p.replaceChildren();
+ const h=document.createElement('h2');h.textContent=r.name;p.append(h);
+ const oldImg=document.getElementById('g07-preview');if(oldImg)oldImg.remove();
+ const paperLayouts={'E01':'E01.png','E02':'E02.png','E03':'E03.png','E04':'E04.png','E07':'E07.png','E08':'E08.png','E09-A':'E09-A.png','E09-B':'E09-B.png','E10':'E10.png','E11':'E11.png'};
+ if(paperLayouts[id]){const im=document.createElement('img');im.className='evidence-sheet';im.src='assets/evidence-layouts/'+paperLayouts[id];im.alt=r.name+'正式纸质证据版式';p.append(im);const cap=document.createElement('div');cap.className='evidence-sheet-caption';cap.textContent='CASE MATERIALS / '+id+' · 纸质原件版式';p.append(cap);const transcript=document.createElement('details');transcript.className='evidence-transcript';const summary=document.createElement('summary');summary.textContent='展开文字转录（便于检索与辅助阅读）';const body=document.createElement('p');body.textContent=r.body;transcript.append(summary,body);p.append(transcript);}
+ else {const text=document.createElement('p');text.style.whiteSpace='pre-wrap';text.textContent=r.body;p.append(text);}
+ if(id==='E12'){const im=document.createElement('img');im.id='g07-preview';im.src='e12.svg';im.alt='工作室空间位置示意';im.style.cssText='display:block;width:min(100%,660px);margin:12px 0';p.append(im);}if(id==='E07'){const im=document.createElement('img');im.id='g07-preview';im.src='g07.svg';im.alt='G07外观示意，非比例照片';im.style.cssText='display:block;width:min(100%,420px);margin:12px 0';p.append(im);}
+ if(state.notes[id]){const n=document.createElement('p');n.textContent='已记录观察：'+state.notes[id].join('；');p.append(n)}
+ const save=document.createElement('button');save.textContent=state.collected.has(id)?'已收藏':'收藏记录';save.disabled=state.collected.has(id)||['E05','E06'].includes(id);if(['E05','E06'].includes(id)&&!state.collected.has(id))save.textContent='请在监控室完成片段观察';save.onclick=()=>{state.collected.add(id);refresh();read(id)};p.append(save);
+ const close=document.createElement('button');close.textContent='关闭详情';close.onclick=()=>p.hidden=true;p.append(close);if(['S01','S02','S03'].includes(id)){const next=document.createElement('button');next.textContent=id==='S03'?'进入监控调查':'阅读下一份笔录';next.onclick=()=>id==='S03'?show('monitor'):read(id==='S01'?'S02':'S03');p.append(next);} if(p.getBoundingClientRect().top < -30)p.scrollIntoView({block:'start'});
+}
+$('compare').onclick=()=>{const p=$('reading');p.classList.remove('interview-spread','material-spread');p.hidden=false;p.replaceChildren();const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px';for(const id of ['E01','E02']){const c=document.createElement('div');c.className='compare-sheet';const h=document.createElement('h3');h.textContent=evidence[id].name;const im=document.createElement('img');im.src='assets/evidence-layouts/'+id+'.png';im.alt=evidence[id].name+'正式纸质版式';const t=document.createElement('p');t.style.cssText='white-space:pre-wrap;line-height:1.75;color:#514842';t.textContent=evidence[id].body;c.append(h,im,t);grid.append(c)}p.append(grid);const b=document.createElement('button');b.textContent='关闭比对';b.onclick=()=>p.hidden=true;p.append(b)};
+window.addEventListener('message',e=>{
+ const m=e.data;if(!m)return;
+ if(e.source===$('field').contentWindow){
+  if(m.type==='T007_SCENE_COLLECTION'&&Array.isArray(m.ids))for(const id of m.ids){if(evidence[id]){state.collected.add(id);state.discovered.add(id)}}
+  if(m.type==='T007_SCENE_DISCOVER'&&evidence[m.id])state.discovered.add(m.id);
+  if(m.type==='T007_OPEN_E12'&&state.collected.has('E12')){show('archive');read('E12')}
+ }else if(e.source===$('replay').contentWindow&&m.type==='T007_REPLAY_FOCUS'){
+  if(state.view==='monitor'&&!$('game').hidden)window.scrollTo({top:0,behavior:'instant'});return;
+ }else if(e.source===$('replay').contentWindow&&m.type==='T007_REPLAY_SAVE'&&['E05','E06'].includes(m.id)&&typeof m.note==='string'){
+  state.discovered.add(m.id);const required={E05:['08:05','16:12','16:30','16:37','17:00','17:18','17:52','18:10'],E06:['17:28','17:31','17:39','17:40']};if(required[m.id].includes(m.key))state.clips[m.id].add(m.key);if(required[m.id].every(k=>state.clips[m.id].has(k)))state.collected.add(m.id);const notes=state.notes[m.id]??=[];if(!notes.includes(m.note))notes.push(m.note);
+ }else return;
+ refresh();
+});
+const core=['E05','E06','E07','E08','E11','E12'];
+let first=false;
+const hints=[0,0];
+for(const i of [1,2]){
+ for(const [id,r] of Object.entries(evidence)){
+ const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=id;c.className='ref'+i;c.disabled=true;const status=document.createElement('span');status.className='refstatus';l.append(c,document.createTextNode(r.name),status);$('refs'+i).append(l);
+ }
+ $('hint'+i).onclick=()=>{const h=hints[i-1]++;$('feedback'+i).textContent=(i===1?['先比较三份询问笔录，区分陈述、画面与实际出入。','对照走廊、室内录像及现场空间和启用记录。']:['需要把行为与伤情结果联系起来。','对照室内录像、工具勘验和法医摘要。'])[Math.min(h,1)];};
+}
+const ready=()=>core.every(k=>state.collected.has(k));
+const hasRefs=(i,ids)=>ids.every(k=>state.collected.has(k)&&[...document.querySelectorAll('.ref'+i+':checked')].some(c=>c.value===k));
+function invalidate(){first=false;$('feedback1').textContent='';$('ending').hidden=true;$('feedback2').textContent='';}
+function missingRefs(i,ids){return ids.filter(k=>!state.collected.has(k)||![...document.querySelectorAll('.ref'+i+':checked')].some(c=>c.value===k));}
+function evidenceNames(ids){return ids.map(k=>evidence[k]?.name||k).join('、');}
+$('decision1').addEventListener('change',invalidate);
+$('decision2').addEventListener('change',()=>{$('ending').hidden=true;});
+$('submit1').onclick=()=>{
+ invalidate();
+ let msg;
+ if(!ready())msg='请先完成六项核心证据。';
+ else if(!['S01','S02','S03'].every(k=>state.collected.has(k)))msg='请先阅读并收藏三名嫌疑人的询问笔录。';
+ else if(missingRefs(1,['E05','E06','E11','E12']).length)msg='判断一还缺少这些已收藏并勾选的证据：'+evidenceNames(missingRefs(1,['E05','E06','E11','E12']))+'。它们分别用于核对走廊出入、室内画面、最初启用状态和空间遮挡。';
+ else if($('answer1').value!=='zhou'||$('time1').value!=='17:28')msg='请重新比较各人员出入与室内视野变化。';
+ else if(!hasRefs(1,['S03']))msg='还需要勾选并引用《周予安询问笔录》（S03），用来对照他本人关于离场的说法。';
+ else if($('relation1').value!=='correct')msg='直接视野与实际通道不能混为一谈。';
+ else {first=true;msg='行踪判断成立：周予安声称谈完直接离开，但17:28仅离开直接视野，17:52才经门离开。陈述矛盾不等于致命责任成立。';}
+ $('feedback1').textContent=msg;
+};
+$('submit2').onclick=()=>{
+ $('ending').hidden=true;
+ let msg;
+ if(!ready()||!first)msg='请先集齐核心证据并完成第一项判断。';
+ else if(missingRefs(2,['E06','E07','E08']).length)msg='判断二还缺少这些已收藏并勾选的证据：'+evidenceNames(missingRefs(2,['E06','E07','E08']))+'。需要分别核对录像行为、工具检验和法医伤情。';
+ else if($('relation2').value!=='correct')msg='不能仅凭在场、痕迹或异常时刻认定责任。';
+ else if($('answer2').value!=='zhou')msg='请核对各人员的出入与相关行为。';
+ else {msg='两项判断成立，案件已结案。';$('ending').hidden=false;$('ending').scrollIntoView({block:'start'});}
+ $('feedback2').textContent=msg;
+};
+$('restart').onclick=()=>{if(confirm('清除本次调查进度并重新开始？'))location.reload();};
+$('start').onclick=()=>{$('intro').hidden=true;$('game').hidden=false;show('archive');read('S01');window.scrollTo(0,0)};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));refresh();
+const portraitIds=['','S01','S02','S03'];document.querySelectorAll('#people-files figure').forEach((fig,i)=>{if(!portraitIds[i])return;fig.tabIndex=0;fig.setAttribute('role','button');fig.setAttribute('aria-label','阅读'+fig.querySelector('figcaption').firstChild.textContent+'询问笔录');fig.onclick=()=>read(portraitIds[i]);fig.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fig.click()}}});
+// Keep embedded workspaces in one document scroll, preserving their original message APIs.
+for(const id of ['replay']){const frame=$(id);frame.addEventListener('load',()=>{try{const doc=frame.contentDocument;const resize=()=>{if(frame.offsetWidth)frame.style.height=Math.max(640,doc.body.offsetHeight)+'px'};new ResizeObserver(resize).observe(doc.body);new ResizeObserver(resize).observe(frame.parentElement);resize()}catch(e){}})}
+</script><script>
+const settings=$('settingsDialog');
+$('settingsOpen').onclick=()=>settings.showModal();
+$('settingsClose').onclick=()=>settings.close();
+$('fontScale').oninput=e=>document.documentElement.style.setProperty('--scale',e.target.value/100);
+$('reduceMotion').onchange=e=>document.documentElement.classList.toggle('no-motion',e.target.checked);
+$('contrastMode').onchange=e=>document.documentElement.classList.toggle('high-contrast',e.target.checked);
+$('menuReturn').onclick=()=>{$('game').hidden=true;$('intro').hidden=false;$('resume').disabled=false;syncReplayVisibility();window.scrollTo(0,0)};
+$('resume').onclick=()=>{$('intro').hidden=true;$('game').hidden=false;show(state.view)};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const people=b.dataset.tab==='people';$('people-files').classList.toggle('expanded',people);document.querySelector('.archive-layout').hidden=people;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));});
+document.querySelector('[data-tab=files]').click();
+const board=$('boardNodes');
+let boardSignature='';function drawBoard(){const signature=core.map(id=>state.collected.has(id)?'1':'0').join('');if(signature===boardSignature)return;boardSignature=signature;board.replaceChildren();for(const id of core){const b=document.createElement('button');b.className='board-note';b.disabled=!state.collected.has(id);const image=document.createElement('img');const map={E05:'assets/cctv-cache/C1-120.png',E06:'assets/cctv-cache/C2-100.png',E07:'assets/evidence-layouts/E07.png',E08:'assets/evidence-layouts/E08.png',E11:'assets/evidence-layouts/E11.png',E12:'e12.svg'};image.src=map[id];image.alt='';const label=document.createElement('span');label.textContent=state.collected.has(id)?evidence[id].name:'未收藏 / '+id;b.append(image,label);b.onclick=()=>{show('archive');document.querySelector('[data-tab=files]').click();read(id)};board.append(b)}}
+const originalRead=read;read=function(id){document.querySelector('[data-tab=files]').click();originalRead(id)};
+const oldRefresh=refresh;refresh=function(){oldRefresh();drawBoard()};drawBoard();
+for(const i of [1,2]){$('submit'+i).addEventListener('click',()=>{const msg=$('feedback'+i).textContent;if((i===1&&!first)||(i===2&&$('ending').hidden)){ $('failureText').textContent=msg;$('failureDialog').showModal()}})}
+$('retryDecision').onclick=()=>$('failureDialog').close();
+
+const dossierRead=read;
+const portraits={S01:['林晚宁','lin-wanning.webp'],S02:['陈序','chen-xu.webp'],S03:['周予安','zhou-yuan.webp']};
+read=function(id){
+ dossierRead(id);
+ const p=$('reading');p.classList.remove('interview-spread','material-spread');
+ const r=evidence[id], person=portraits[id];
+ const nodes=[...p.children], buttons=nodes.filter(n=>n.tagName==='BUTTON');
+ const left=document.createElement('section'),right=document.createElement('section'),actions=document.createElement('footer');
+ left.className='dossier-left';right.className='dossier-right';actions.className='dossier-actions';
+ const kicker=document.createElement('div');kicker.className='dossier-kicker';kicker.textContent='CASE 01 / '+id;left.append(kicker);
+ if(person){
+  p.classList.add('interview-spread');
+  const photo=document.createElement('figure');photo.className='dossier-photo';
+  const img=document.createElement('img');img.src='assets/characters/'+person[1];img.alt=person[0]+'档案肖像';
+  const cap=document.createElement('figcaption');cap.textContent=person[0];photo.append(img,cap);left.append(photo);
+  const meta=document.createElement('div');meta.className='dossier-meta';
+  for(const [key,value] of [['档案类别','询问笔录'],['关联地点','临川大学 · 307'],['记录编号',id]]){const row=document.createElement('div');const k=document.createElement('span');k.textContent=key;const v=document.createElement('strong');v.textContent=value;row.append(k,v);meta.append(row)}left.append(meta);
+  const stamp=document.createElement('span');stamp.className='dossier-stamp';stamp.textContent=state.collected.has(id)?'已收藏':'待查阅';left.append(stamp);
+  const heading=document.createElement('h2');heading.textContent='询问笔录 / '+person[0];right.append(heading);
+  const sub=document.createElement('div');sub.className='dossier-sub';sub.textContent='原始陈述 · '+id;right.append(sub);
+  const body=document.createElement('div');body.className='dossier-transcript';
+  r.body.split(/\n\s*\n/).slice(1).forEach((line,i)=>{const row=document.createElement('div');row.className='statement';const number=document.createElement('span');number.textContent=String(i+1).padStart(2,'0');const text=document.createElement('p');text.textContent=line;row.append(number,text);body.append(row)});right.append(body);
+ }else{
+  p.classList.add('material-spread');
+  const media=nodes.filter(n=>n.tagName==='IMG'||n.classList.contains('evidence-sheet-caption'));
+  if(media.length)left.append(...media);else{const title=document.createElement('h3');title.textContent=r.name;left.append(title)}
+  const stamp=document.createElement('span');stamp.className='dossier-stamp';stamp.textContent=state.collected.has(id)?'已收藏':'调查材料';left.append(stamp);
+  const heading=document.createElement('h2');heading.textContent=r.name;right.append(heading);
+  const body=document.createElement('div');body.className='dossier-transcript';const text=document.createElement('p');text.style.whiteSpace='pre-wrap';text.textContent=r.body;body.append(text);
+  for(const n of nodes.filter(n=>n.tagName==='P'&&n.textContent.startsWith('已记录观察：')))body.append(n);
+  right.append(body);
+ }
+ actions.append(...buttons);right.append(actions);p.replaceChildren(left,right);
+};
+
+$('interviewTab').onclick=()=>{document.querySelector('[data-tab=files]').click();read('S01')};
+</script></html>

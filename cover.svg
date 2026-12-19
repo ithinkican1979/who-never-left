@@ -1,0 +1,69 @@
+<!-- Visual plan: a present-day university design studio at late afternoon, seen through broken glass. The left side stays quiet for the title overlay; the right carries the studio's worktable, architectural model, glass cabinet and fluorescent light. Palette: ink charcoal, cold paper white, muted steel and restrained dark red. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-label="临川大学307工作室封面背景">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d0e10"/><stop offset=".55" stop-color="#19191b"/><stop offset="1" stop-color="#292326"/></linearGradient>
+  <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#777777"/><stop offset=".42" stop-color="#353638"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2eee7" stop-opacity=".34"/><stop offset=".38" stop-color="#bfc6c8" stop-opacity=".07"/><stop offset="1" stop-color="#f0e9df" stop-opacity=".18"/></linearGradient>
+  <linearGradient id="red" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#571e25" stop-opacity=".12"/><stop offset=".55" stop-color="#8c3038" stop-opacity=".8"/><stop offset="1" stop-color="#45171d" stop-opacity=".1"/></linearGradient>
+  <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffdf3" stop-opacity=".8"/><stop offset="1" stop-color="#fffdf3" stop-opacity="0"/></linearGradient>
+  <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#e7e1d8" stroke-opacity=".055" stroke-width="1"/></pattern>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values=".35 0 0 0 .2 .35 0 0 0 .2 .35 0 0 0 .2 0 0 0 .18 0"/></filter>
+  <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+  <clipPath id="roomclip"><path d="M690 95H1570V870H690Z"/></clipPath>
+</defs>
+<rect width="1600" height="1000" fill="url(#bg)"/>
+<path d="M0 0H850L690 1000H0Z" fill="#101114"/>
+<path d="M810 0H1600V1000H640Z" fill="url(#room)" opacity=".92"/>
+<g clip-path="url(#roomclip)">
+  <path d="M680 150H1580V660H680Z" fill="#55575a"/>
+  <path d="M770 180H1115V520H770Z" fill="#25282b" stroke="#9a9b98" stroke-width="8"/>
+  <path d="M790 200H1095V500H790Z" fill="#62686a"/>
+  <path d="M942 200V500M790 350H1095" stroke="#a8acad" stroke-width="5" opacity=".48"/>
+  <path d="M1170 165H1515V590H1170Z" fill="#242628" stroke="#929596" stroke-width="10"/>
+  <path d="M1185 180H1500V575H1185Z" fill="#4b5052"/>
+  <path d="M1290 180V575M1400 180V575M1185 310H1500M1185 445H1500" stroke="#b9bcb9" stroke-width="5" opacity=".55"/>
+  <path d="M1185 180L1500 575M1500 180L1185 575" stroke="#e4e1d9" stroke-opacity=".08" stroke-width="3"/>
+  <path d="M890 105L1325 80L1352 104L914 134Z" fill="#e6e2d8" opacity=".82"/>
+  <path d="M920 130L1328 104L1410 420L1010 470Z" fill="url(#light)" opacity=".18" filter="url(#blur)"/>
+  <g fill="#d8d4c9" opacity=".72"><path d="M720 235l90-18v100l-90 15z"/><path d="M825 225l88-12v96l-88 12z"/><path d="M720 360l94-13v103l-94 15z"/></g>
+  <g fill="none" stroke="#35383a" stroke-width="3" opacity=".7"><path d="M733 300l62-58m-60 70l72-11m-62 115l65-70m-64 82l72-10M840 260l55-28m-54 42l62-8m-62 20l62-8"/></g>
+  <path d="M710 680L1380 600L1650 755L955 870Z" fill="#17191b" stroke="#b6b0a6" stroke-width="5"/>
+  <path d="M760 684L1370 620L1575 744L960 830Z" fill="#77736b"/>
+  <path d="M835 695L1230 652L1425 746L1010 796Z" fill="#d7d0c2"/>
+  <path d="M1000 785L1015 930M1430 745L1450 900M810 705L790 880" stroke="#252629" stroke-width="24"/>
+  <g stroke="#77766f" stroke-width="4" fill="#eee8dc">
+    <path d="M1000 700l160-18 100 48-165 22z"/><path d="M1000 700v58l95 35v-61z"/><path d="M1095 734v59l165-21v-63z"/>
+    <path d="M1045 666l115-12 72 33-117 14z"/><path d="M1045 666v34l70 26v-34z"/><path d="M1115 692v34l117-14v-35z"/>
+    <path d="M1180 642l75-9 52 25-77 10z"/><path d="M1180 642v27l50 18v-29z"/><path d="M1230 658v29l77-10v-29z"/>
+  </g>
+  <g stroke="#c6c0b5" stroke-width="2" opacity=".7" fill="none"><path d="M1015 748l96 35m-45-58v58m164-79v62m-50-84v78"/><path d="M920 728l88 52m-44-74v73m310-145l108 55"/></g>
+  <path d="M720 760l190-22 118 78-200 28z" fill="#e5dfd2"/><path d="M745 770l145-16m-133 34l154-18m-138 39l120-14" stroke="#7e7770" stroke-width="3" opacity=".7"/>
+  <path d="M1330 810l190-28 80 52-200 31z" fill="#34383a" stroke="#8c8d89" stroke-width="3"/>
+  <path d="M1390 820l120-18" stroke="#d6d0c3" stroke-width="5"/>
+  <path d="M1240 820l115-14" stroke="#8c3038" stroke-width="9"/>
+  <path d="M1178 184L1498 574M1220 180L1500 510M1178 280L1455 575" stroke="#f4f0e8" stroke-opacity=".18" stroke-width="10"/>
+</g>
+<path d="M0 0H720L570 1000H0Z" fill="#111215" opacity=".9"/>
+<path d="M0 0L700 0L545 1000H0Z" fill="url(#grid)"/>
+<path d="M0 690L690 520L620 1000H0Z" fill="#8c3038" opacity=".13"/>
+<path d="M0 840L700 650L670 725L0 925Z" fill="url(#red)"/>
+<g fill="url(#glass)" stroke="#e5e0d8" stroke-opacity=".34" stroke-width="2">
+  <path d="M610 0L850 0L700 270L560 190Z"/><path d="M700 270L850 0L980 0L790 350Z" opacity=".42"/>
+  <path d="M520 1000L700 640L820 760L680 1000Z" opacity=".38"/><path d="M1360 0L1600 0L1600 220L1475 170Z" opacity=".32"/>
+  <path d="M1475 170L1600 220L1600 490L1515 380Z" opacity=".24"/>
+</g>
+<g fill="none" stroke="#e7e2d9" stroke-opacity=".55" stroke-width="2">
+  <path d="M710 0L615 270L740 395L660 625L800 760L680 1000"/>
+  <path d="M615 270L480 335M740 395L930 430M660 625L510 700M800 760L980 820"/>
+  <path d="M1480 0L1395 185L1510 340L1440 515" opacity=".5"/>
+</g>
+<g fill="#d8d2c8" font-family="monospace" opacity=".62" letter-spacing="5">
+  <text x="78" y="92" font-size="18">LINCHUAN UNIVERSITY / CASE 307</text>
+  <text x="78" y="950" font-size="15">ARCHIVE 06.12 · VISUAL RECORD / 01</text>
+  <text x="1460" y="920" font-size="16" text-anchor="end">C2 / GLASS</text>
+</g>
+<path d="M78 118H430M78 920H500" stroke="#b8b1a7" stroke-opacity=".45" stroke-width="2"/>
+<path d="M1180 60h250v70h-250z" fill="#171719" fill-opacity=".75" stroke="#c2bcb2" stroke-opacity=".5"/>
+<text x="1200" y="105" fill="#e7e0d5" font-family="monospace" font-size="20" letter-spacing="4">REC ● 17:39</text>
+<rect width="1600" height="1000" filter="url(#grain)" opacity=".12"/>
+</svg>
